@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности — Optiswagic</title>
+<meta name="description" content="Политика конфиденциальности сайта Optiswagic: какие данные обрабатываются, какие cookie используются и как отозвать согласие.">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0c0f'/%3E%3Cpath d='M36 8 16 36h12l-4 20 24-30H35z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0a0c0f;
+    --card:#11151a;
+    --card-2:#171c22;
+    --ink:#e6edf3;
+    --ink-soft:#8f9caa;
+    --ink-faint:#66727f;
+    --line:rgba(160,190,220,.12);
+    --line-strong:rgba(160,190,220,.26);
+    --sage:#38bdf8;
+    --sage-deep:#6fd0fb;
+    --sage-tint:rgba(56,189,248,.14);
+    --clay:#5b9df5;
+    --clay-deep:#8bbdff;
+    --mustard:#34d399;
+    --mustard-deep:#5fe3b4;
+    --sans:"Segoe UI",system-ui,-apple-system,"Inter",Roboto,Tahoma,Arial,sans-serif;
+    --mono:"Courier New",Consolas,"Cascadia Mono",monospace;
+    --radius:18px;
+    --shadow-soft:0 18px 36px -24px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  ::selection{background:rgba(56,189,248,.32);color:#fff}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  .backdrop{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:var(--bg)}
+  .backdrop::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(720px 500px at 8% 2%,rgba(56,189,248,.10),transparent 68%),
+      radial-gradient(640px 480px at 96% 10%,rgba(52,211,153,.07),transparent 70%),
+      radial-gradient(800px 600px at 60% 108%,rgba(91,157,245,.09),transparent 70%),
+      linear-gradient(180deg,#0d1116 0%,#0a0c0f 40%,#080a0c 100%);
+  }
+  .wrap{width:min(1000px,calc(100% - 44px));margin-inline:auto}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(10,12,15,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .site-inner{display:flex;align-items:center;gap:24px;height:70px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.015em;color:var(--ink)}
+  .logo-mark{width:34px;height:34px;border-radius:11px 13px 10px 14px;background:var(--sage);display:grid;place-items:center;transform:rotate(-4deg);box-shadow:2px 3px 0 rgba(0,0,0,.45)}
+  .logo-mark svg{width:18px;height:18px;display:block}
+  .logo b{color:var(--sage-deep);font-weight:700}
+  .back{margin-left:auto;font-size:14.5px;color:var(--ink-soft);display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;border:1px solid var(--line-strong);transition:background .18s,color .18s}
+  .back:hover{background:var(--card-2);color:var(--ink)}
+
+  main{padding:56px 0 64px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--clay-deep);margin-bottom:14px}
+  .eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--clay);transform:rotate(-6deg)}
+  h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:0 0 14px;color:var(--ink)}
+  .sub{margin:0 0 36px;max-width:64ch;color:var(--ink-soft);font-size:16.5px}
+  .sub b{color:var(--ink);font-weight:600}
+
+  .privacy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .priv-card{padding:24px 26px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-soft)}
+  .priv-card h2{margin:0 0 10px;font-size:18.5px;letter-spacing:-.01em;color:var(--ink);font-weight:700}
+  .priv-card p{margin:0 0 10px;font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
+  .priv-card p:last-child{margin-bottom:0}
+  .priv-card code{font-family:var(--mono);font-size:13px;color:var(--sage-deep)}
+  .priv-card b{color:var(--ink);font-weight:600}
+  .priv-card a{color:var(--sage-deep);text-decoration:underline;text-underline-offset:3px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:11px 20px;border-radius:13px;border:1px solid transparent;cursor:pointer;
+    font-weight:600;font-size:14.5px;line-height:1.2;white-space:nowrap;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  .btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--mustard);outline-offset:3px}
+  .btn-primary{background:var(--sage-deep);color:#06131c;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  .btn-primary:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 rgba(0,0,0,.5);background:#8ddafc}
+  .btn-ghost{background:transparent;border:1px solid var(--line-strong);color:var(--ink);box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .btn-ghost:hover{background:var(--card-2);transform:translate(-1px,-1px)}
+  .btn-sm{padding:9px 14px;font-size:13.5px;border-radius:12px}
+
+  .cookie-banner{
+    position:fixed;left:0;right:0;bottom:0;z-index:80;padding:14px 0 16px;
+    background:rgba(13,17,22,.97);border-top:1px solid var(--line-strong);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .cookie-banner.is-hidden{display:none}
+  .cookie-inner{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .cookie-inner p{margin:0;flex:1;min-width:240px;font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
+  .cookie-inner p b{color:var(--ink);font-weight:600}
+  .cookie-inner a{color:var(--sage-deep);text-decoration:underline;text-underline-offset:3px}
+
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink-soft);font-size:13.5px;background:rgba(255,255,255,.02)}
+  .foot-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .foot-links{display:flex;gap:22px;flex-wrap:wrap}
+  .foot-links a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--mustard);text-underline-offset:4px}
+  .foot-note{width:100%;margin:0;font-size:12px;color:var(--ink-faint)}
+
+  @media (max-width:760px){
+    .privacy-grid{grid-template-columns:1fr}
+    main{padding:40px 0 48px}
+    .cookie-inner{gap:12px}
+    .site-inner{height:64px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition-duration:.01ms!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="logo" href="optiswagic.html" aria-label="Optiswagic — на главную">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#06131c"/></svg>
+      </span>
+      <span>Opti<b>Swagic</b></span>
+    </a>
+    <a class="back" href="optiswagic.html">← На главную</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <span class="eyebrow">Документы</span>
+    <h1>Политика конфиденциальности</h1>
+    <p class="sub">Редакция от 26 декабря 2026 года. Коротко: сайт не собирает персональные данные, а cookie нужны только для того, чтобы запомнить ваше согласие.</p>
+
+    <div class="privacy-grid">
+      <article class="priv-card">
+        <h2>1. Какие данные обрабатываются</h2>
+        <p>Сайт — визитка приложения Optiswagic: на нём нет форм регистрации, оплаты и аналитики, поэтому персональные данные через сайт не собираются.</p>
+        <p>В самом приложении ID устройства вида SWAG-XXXX-XXXX формируется локально из имени компьютера, пользователя и процессора и нужен только для привязки лицензионного ключа. Ключ сохраняется в реестре Windows на вашем ПК.</p>
+      </article>
+      <article class="priv-card">
+        <h2>2. Файлы cookie</h2>
+        <p>Используется один технический cookie — <code>optiswagic_cookie_ok</code>. Он хранит отметку о том, что вы уже видели уведомление о cookie, и не покидает ваш браузер. Срок хранения — 180 дней.</p>
+        <p>Рекламных и аналитических cookie на сайте нет. Если cookie недоступны (например, при открытии файла напрямую), выбор хранится в локальном хранилище браузера.</p>
+      </article>
+      <article class="priv-card">
+        <h2>3. Передача третьим лицам</h2>
+        <p>Данные не продаются и не передаются третьим лицам. Если вы пишете по поводу ключа в Telegram или Discord, переписка хранится в этих сервисах по их собственным правилам.</p>
+      </article>
+      <article class="priv-card">
+        <h2>4. Ваш выбор и контакты</h2>
+        <p>Отказаться от cookie можно в настройках браузера, а сохранённый выбор — сбросить кнопкой ниже. По вопросам данных пишите в Telegram <b>@swag1c</b> или Discord <b>Sw4g1c</b>.</p>
+        <p><button class="btn btn-ghost btn-sm" id="cookieReset" type="button">Сбросить выбор cookie</button></p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <a class="logo" href="optiswagic.html" aria-label="Optiswagic — на главную">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#06131c"/></svg>
+      </span>
+      <span>Opti<b>Swagic</b></span>
+    </a>
+    <div class="foot-links">
+      <a href="optiswagic.html#features">Возможности</a>
+      <a href="optiswagic.html#plans">Тарифы</a>
+      <a href="optiswagic.html#compare">Сравнение версий</a>
+      <a href="optiswagic.html#faq">Вопросы</a>
+    </div>
+    <p class="foot-note">© 2026 Optiswagic. «Free», «Pro» и «Pro 666» — версии приложения Optiswagic.</p>
+  </div>
+</footer>
+
+<aside class="cookie-banner" id="cookieBanner" aria-label="Уведомление о файлах cookie" aria-hidden="false">
+  <div class="wrap cookie-inner">
+    <p><b>Мы используем файлы cookie.</b> Только необходимый — он запоминает, что вы уже видели это уведомление. <a href="optiswagic.html">Вернуться на главную</a>.</p>
+    <button class="btn btn-primary btn-sm" id="cookieAccept" type="button">Принять</button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+
+  var COOKIE_NAME = "optiswagic_cookie_ok";
+  var cookieBanner = document.getElementById("cookieBanner");
+
+  function hasCookieConsent() {
+    if (document.cookie && document.cookie.indexOf(COOKIE_NAME + "=1") !== -1) return true;
+    try { return !!(window.localStorage && localStorage.getItem(COOKIE_NAME) === "1"); } catch (e) { return false; }
+  }
+  function saveCookieConsent() {
+    try { document.cookie = COOKIE_NAME + "=1; max-age=15552000; path=/; SameSite=Lax"; } catch (e) {}
+    try { localStorage.setItem(COOKIE_NAME, "1"); } catch (e) {}
+  }
+  function clearCookieConsent() {
+    try { document.cookie = COOKIE_NAME + "=; max-age=0; path=/; SameSite=Lax"; } catch (e) {}
+    try { localStorage.removeItem(COOKIE_NAME); } catch (e) {}
+  }
+  function showCookieBanner(show) {
+    if (!cookieBanner) return;
+    cookieBanner.classList.toggle("is-hidden", !show);
+    cookieBanner.setAttribute("aria-hidden", show ? "false" : "true");
+  }
+
+  if (cookieBanner) {
+    showCookieBanner(!hasCookieConsent());
+    document.getElementById("cookieAccept").addEventListener("click", function () {
+      saveCookieConsent();
+      showCookieBanner(false);
+    });
+    document.getElementById("cookieReset").addEventListener("click", function () {
+      clearCookieConsent();
+      showCookieBanner(true);
+    });
+  }
+})();
+</script>
+</body>
+</html>
