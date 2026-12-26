@@ -1308,15 +1308,24 @@
   };
   var PROMO_STORAGE_KEY = "optiswagic_promo";
 
-  /* Почта для кода подтверждения: только реальная отправка через сервер из репозитория
-     optiswagic-app/mail-server (Gmail SMTP или Brevo). Укажите в serverUrl адрес сервера
-     (например, "https://optiswagic-mail.onrender.com"). Если serverUrl пуст, сайт стучится
-     в сервер на том же адресе, где открыт (работает только на localhost). */
+  /* Почта для кода подтверждения — только реальные письма, без демо-режима.
+     provider: "emailjs" — письма уходят через ваш Gmail сервисом EmailJS (хостинг не нужен):
+       впишите publicKey, serviceId и templateId из кабинета https://www.emailjs.com/ .
+     provider: "server" — собственный сервер из репозитория optiswagic-app/mail-server:
+       впишите serverUrl с его адресом (например, "https://optiswagic-mail.onrender.com");
+       если serverUrl пуст, сайт стучится в сервер на localhost (для локальной проверки). */
   var EMAIL_CONFIG = {
+    provider: "emailjs",
+    emailjs: {
+      publicKey: "",
+      serviceId: "",
+      templateId: ""
+    },
     serverUrl: ""
   };
   var USERS_KEY = "optiswagic_users";
   var SESSION_KEY = "optiswagic_user";
+  var CODE_TTL_MS = 10 * 60 * 1000;
 
   var PERKS_FREE = [
     "Системный монитор и датчики",
@@ -1697,10 +1706,31 @@
   if (promoRemove) promoRemove.addEventListener("click", removePromo);
 
   /* ---------- вход и регистрация ---------- */
-  var auth = { mode: "register", email: "" };
+  var auth = { mode: "register", email: "", code: "", expires: 0 };
   var authModal = $("authModal");
-  var NO_SERVER_MSG = "Почтовый сервер не подключён. Отправка кодов временно недоступна — попробуйте позже.";
+  var NOT_SETUP_MSG = "Отправка кодов ещё не подключена — попробуйте позже.";
 
+  function usingEmailJs() {
+    var c = EMAIL_CONFIG.emailjs || {};
+    return EMAIL_CONFIG.provider === "emailjs" && !!c.publicKey && !!c.serviceId && !!c.templateId;
+  }
+  function generateCode() {
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+  function sendEmailJs(email, code) {
+    // Promise<boolean>: true — EmailJS принял письмо
+    var c = EMAIL_CONFIG.emailjs || {};
+    return fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: c.serviceId,
+        template_id: c.templateId,
+        user_id: c.publicKey,
+        template_params: { to_email: email, email: email, code: code, app_name: "Optiswagic" }
+      })
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
   function serverBase() {
     var base = (EMAIL_CONFIG.serverUrl || "").replace(/\/+$/, "");
     if (base) return base;
@@ -1794,9 +1824,19 @@
     if (auth.mode === "register" && users.indexOf(email) !== -1) { setAuthError("authError", "Эта почта уже зарегистрирована — перейдите во вкладку «Вход»."); return; }
     if (auth.mode === "login" && users.indexOf(email) === -1) { setAuthError("authError", "Аккаунт с такой почтой не найден — зарегистрируйтесь."); return; }
     auth.email = email;
-    if (serverBase() === null) { setAuthError("authError", NO_SERVER_MSG); return; }
+    if (!usingEmailJs() && serverBase() === null) { setAuthError("authError", NOT_SETUP_MSG); return; }
     var btn = $("authSendCode");
     btn.disabled = true;
+    if (usingEmailJs()) {
+      auth.code = generateCode();
+      auth.expires = Date.now() + CODE_TTL_MS;
+      sendEmailJs(email, auth.code).then(function (sent) {
+        btn.disabled = false;
+        if (!sent) { setAuthError("authError", "Не удалось отправить письмо. Проверьте подключение и попробуйте ещё раз."); return; }
+        showCodeStep();
+      });
+      return;
+    }
     serverPost("/api/send-code", { email: email }).then(function () {
       btn.disabled = false;
       showCodeStep();
@@ -1827,7 +1867,17 @@
     var val = digitsValue();
     setAuthError("authCodeError", "");
     if (val.length < 6) { setAuthError("authCodeError", "Введите все 6 цифр кода."); return; }
-    if (serverBase() === null) { setAuthError("authCodeError", NO_SERVER_MSG); return; }
+    if (usingEmailJs()) {
+      if (Date.now() > auth.expires) { setAuthError("authCodeError", "Код устарел — нажмите «Отправить ещё раз»."); return; }
+      if (val !== auth.code) {
+        setAuthError("authCodeError", "Неверный код. Проверьте цифры из письма.");
+        shakeCodeBox();
+        return;
+      }
+      finishAuth();
+      return;
+    }
+    if (serverBase() === null) { setAuthError("authCodeError", NOT_SETUP_MSG); return; }
     var btn = $("authVerify");
     btn.disabled = true;
     serverPost("/api/verify-code", { email: auth.email, code: val }).then(function () {
@@ -1871,7 +1921,16 @@
     $("authBack").addEventListener("click", function () { setStep("email"); setAuthError("authError", ""); setTimeout(function () { $("authEmail").focus(); }, 40); });
     $("authResend").addEventListener("click", function () {
       setAuthError("authCodeError", "");
-      if (serverBase() === null) { setAuthError("authCodeError", NO_SERVER_MSG); return; }
+      if (usingEmailJs()) {
+        auth.code = generateCode();
+        auth.expires = Date.now() + CODE_TTL_MS;
+        clearDigits();
+        sendEmailJs(auth.email, auth.code).then(function (sent) {
+          setAuthError("authCodeError", sent ? "Новый код отправлен на почту." : "Не удалось отправить письмо.");
+        });
+        return;
+      }
+      if (serverBase() === null) { setAuthError("authCodeError", NOT_SETUP_MSG); return; }
       serverPost("/api/send-code", { email: auth.email }).then(function () {
         setAuthError("authCodeError", "Новый код отправлен на почту.");
       }, function (err) {
