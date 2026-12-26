@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiSwagic — оптимизатор ПК и игр</title>
+<meta name="description" content="OptiSwagic — оптимизатор Windows: ускоряет игры, снижает задержки и освобождает ресурсы. Тарифы от 1 дня до 666 лет — бесконечность.">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0c0f'/%3E%3Cpath d='M36 8 16 36h12l-4 20 24-30H35z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+  :root{
+    /* палитра окна OptiSwagic: почти чёрный графит, голубой акцент, зелёный PRO */
+    --bg:#0a0c0f;
+    --card:#11151a;
+    --card-2:#171c22;
+    --card-3:#1f262f;
+    --ink:#e6edf3;
+    --ink-soft:#8f9caa;
+    --ink-faint:#66727f;
+    --line:rgba(160,190,220,.12);
+    --line-strong:rgba(160,190,220,.26);
+    --sage:#38bdf8;
+    --sage-deep:#6fd0fb;
+    --sage-tint:rgba(56,189,248,.14);
+    --clay:#5b9df5;
+    --clay-deep:#8bbdff;
+    --clay-tint:rgba(91,157,245,.14);
+    --mustard:#34d399;
+    --mustard-deep:#5fe3b4;
+    --mustard-tint:rgba(52,211,153,.13);
+    --serif:"Segoe UI Semibold","Segoe UI",system-ui,-apple-system,"Inter",Roboto,Tahoma,Arial,sans-serif;
+    --sans:"Segoe UI",system-ui,-apple-system,"Inter",Roboto,Tahoma,Arial,sans-serif;
+    --mono:"Courier New",Consolas,"Cascadia Mono",monospace;
+    --radius:18px;
+    --shadow-soft:0 18px 36px -24px rgba(0,0,0,.8);
+    --shadow-paper:0 2px 0 rgba(0,0,0,.45),0 24px 44px -26px rgba(0,0,0,.85);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(56,189,248,.32);color:#fff}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  svg{display:block}
+
+  /* ---------- фон: тёмный уголь и мягкие акварельные пятна ---------- */
+  .backdrop{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:var(--bg)}
+  .backdrop::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(720px 500px at 8% 2%,rgba(56,189,248,.10),transparent 68%),
+      radial-gradient(640px 480px at 96% 10%,rgba(52,211,153,.07),transparent 70%),
+      radial-gradient(800px 600px at 60% 108%,rgba(91,157,245,.09),transparent 70%),
+      linear-gradient(180deg,#0d1116 0%,#0a0c0f 40%,#080a0c 100%);
+  }
+  .backdrop::after{
+    content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:soft-light;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  .wrap{width:min(1120px,calc(100% - 44px));margin-inline:auto}
+
+  /* ---------- шапка ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,12,15,.86);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .site-inner{display:flex;align-items:center;gap:26px;height:70px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.015em;font-family:var(--serif);color:var(--ink)}
+  .logo-mark{
+    width:34px;height:34px;border-radius:11px 13px 10px 14px;
+    background:var(--sage);display:grid;place-items:center;
+    transform:rotate(-4deg);box-shadow:2px 3px 0 rgba(0,0,0,.45);
+  }
+  .logo-mark svg{width:18px;height:18px}
+  .logo b{color:var(--sage-deep);font-weight:700}
+  nav.main{display:flex;gap:28px;margin-left:auto;font-size:15px;color:var(--ink-soft)}
+  nav.main a{padding:6px 0;position:relative}
+  nav.main a::after{
+    content:"";position:absolute;left:0;right:100%;bottom:2px;height:2px;border-radius:2px;
+    background:var(--mustard);transition:right .25s ease;
+  }
+  nav.main a:hover,nav.main a:focus-visible{color:var(--ink)}
+  nav.main a:hover::after,nav.main a:focus-visible::after{right:0}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:12px 22px;border-radius:14px;border:1px solid transparent;cursor:pointer;
+    font-weight:600;font-size:15px;letter-spacing:-.005em;line-height:1.2;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+    white-space:nowrap;
+  }
+  .btn:focus-visible,.console-row:focus-visible,.plan-card:focus-visible,button:focus-visible{outline:2px solid var(--mustard);outline-offset:3px}
+  .btn-primary{background:var(--sage-deep);color:#06131c;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  .btn-primary:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 rgba(0,0,0,.5);background:#8ddafc}
+  .btn-primary:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+  .btn-amber{background:var(--mustard);color:#042016;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  .btn-amber:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 rgba(0,0,0,.5);background:#55e0b1}
+  .btn-amber:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+  .btn-ghost{background:transparent;border:1px solid var(--line-strong);color:var(--ink);box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .btn-ghost:hover{background:var(--card-2);transform:translate(-1px,-1px)}
+  .site-cta{padding:10px 18px;font-size:14px}
+  .burger{display:none;margin-left:auto;background:var(--card);border:1px solid var(--line-strong);border-radius:11px;padding:8px 10px;cursor:pointer}
+  .burger svg{width:20px;height:20px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 60px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:56px;align-items:center}
+  .note{
+    display:inline-flex;align-items:center;gap:9px;position:relative;
+    padding:7px 15px 7px 13px;border-radius:10px 14px 11px 15px;
+    background:var(--card);border:1px solid var(--line-strong);
+    font-size:13.5px;font-weight:600;color:var(--ink-soft);
+    box-shadow:2px 3px 0 rgba(0,0,0,.4);
+    transform:rotate(-1.2deg);
+  }
+  .note i{width:8px;height:8px;border-radius:50%;background:var(--clay);flex:none}
+  h1{
+    font-family:var(--serif);font-weight:700;color:var(--ink);
+    font-size:clamp(36px,5vw,60px);line-height:1.1;letter-spacing:-.03em;
+    margin:24px 0 20px;
+  }
+  h1 .line{display:block}
+  h1 .mark{position:relative;display:inline-block;color:var(--sage-deep);white-space:nowrap}
+  h1 .mark svg{position:absolute;left:0;bottom:-.1em;width:100%;height:.2em;color:var(--mustard);overflow:visible}
+  h1 .forever{display:inline-flex;align-items:baseline;gap:.16em}
+  h1 .inf{
+    display:inline-block;font-family:var(--sans);font-weight:700;color:var(--mustard-deep);
+    font-size:.82em;line-height:1;letter-spacing:0;
+  }
+  .lead{font-size:18px;color:var(--ink-soft);max-width:52ch;margin:0 0 30px}
+  .lead b{color:var(--ink);font-weight:600}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:36px;align-items:center}
+  .hero-stats{display:flex;gap:22px 30px;flex-wrap:wrap}
+  .hstat{padding-left:14px;border-left:2px solid var(--line-strong)}
+  .hstat strong{display:block;font-size:25px;letter-spacing:-.02em;font-family:var(--serif);color:var(--ink);line-height:1.2}
+  .hstat span{font-size:13px;color:var(--ink-soft)}
+
+  /* карточка-панель оптимизатора */
+  .hero-visual{position:relative;padding:10px 6px}
+  .dash{
+    position:relative;border-radius:var(--radius);
+    padding:22px 22px 24px;
+    background:var(--card);
+    border:1px solid var(--line-strong);
+    box-shadow:var(--shadow-paper);
+    transform:rotate(.5deg);
+  }
+  .dash::before{ /* кусочек скотча сверху */
+    content:"";position:absolute;top:-13px;left:50%;width:96px;height:26px;
+    transform:translateX(-50%) rotate(-2.5deg);
+    background:rgba(56,189,248,.34);
+    clip-path:polygon(3% 8%,98% 0,100% 88%,95% 100%,4% 94%,0 82%);
+    box-shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  .dash-top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .dots{display:flex;gap:6px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:var(--card-3)}
+  .dots i:first-child{background:#4aa8ff}.dots i:nth-child(2){background:#2bb673}.dots i:nth-child(3){background:#3a4654}
+  .dash-title{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);margin-left:4px}
+  .dash-pill{
+    margin-left:auto;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;
+    background:var(--card-3);color:var(--ink-soft);border:1px solid var(--line);transition:background .3s,color .3s,border-color .3s;
+  }
+  .dash-pill{background:var(--sage-tint);color:var(--sage-deep);border-color:rgba(56,189,248,.42)}
+
+  .fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fact{
+    display:flex;flex-direction:column;gap:3px;padding:14px 15px;border-radius:13px;
+    background:var(--card-2);border:1px solid var(--line);
+  }
+  .fact b{font-family:var(--mono);font-size:26px;line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
+  .fact:nth-child(2n) b{color:var(--sage-deep)}
+  .fact span{font-size:12.5px;line-height:1.4;color:var(--ink-soft)}
+  .fact-note{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--ink-soft)}
+
+  .float-chip{
+    position:absolute;display:flex;align-items:center;gap:9px;
+    padding:9px 14px;border-radius:12px 15px 12px 16px;
+    background:var(--card-2);border:1px solid var(--line-strong);
+    box-shadow:3px 4px 0 rgba(0,0,0,.45);
+    font-size:12.5px;font-weight:600;
+  }
+  .float-chip svg{width:15px;height:15px}
+  .float-chip.c1{top:-12px;right:-6px;color:var(--clay-deep);transform:rotate(3deg);animation:bob 5.5s ease-in-out infinite}
+  .float-chip.c2{bottom:-26px;left:-22px;color:var(--mustard-deep);transform:rotate(-2deg);animation:bob 5.5s ease-in-out -2.7s infinite}
+  @keyframes bob{50%{translate:0 -6px}}
+
+  /* ---------- секции ---------- */
+  section{padding:78px 0;position:relative}
+  .sec-head{max-width:640px;margin-bottom:40px}
+  .sec-head h2{font-family:var(--serif);font-size:clamp(27px,3.4vw,40px);line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:700;color:var(--ink)}
+  .sec-head p{margin:0;color:var(--ink-soft);font-size:16.5px}
+  .sec-head p b{color:var(--mustard-deep)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--clay-deep);margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--clay);transform:rotate(-6deg)}
+
+  /* возможности */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .feat{
+    position:relative;padding:26px 24px 24px;border-radius:var(--radius);
+    background:var(--card);border:1px solid var(--line);
+    box-shadow:var(--shadow-soft);
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+  }
+  .feat:nth-child(3n+1){transform:rotate(-.35deg)}
+  .feat:nth-child(3n+3){transform:rotate(.35deg)}
+  .feat:hover{transform:translateY(-4px) rotate(0deg);box-shadow:0 24px 40px -22px rgba(0,0,0,.85);border-color:var(--line-strong)}
+  .feat .f-ic{
+    width:46px;height:46px;border-radius:15px 13px 16px 12px;
+    background:var(--clay-tint);border:1px solid rgba(91,157,245,.34);display:grid;place-items:center;color:var(--clay-deep);margin-bottom:18px;
+  }
+  .feat .f-ic svg{width:22px;height:22px}
+  .feat:nth-child(3n+2) .f-ic{background:var(--sage-tint);border-color:rgba(56,189,248,.34);color:var(--sage-deep)}
+  .feat:nth-child(3n) .f-ic{background:var(--mustard-tint);border-color:rgba(52,211,153,.34);color:var(--mustard-deep)}
+  .feat h3{margin:0 0 7px;font-size:19px;letter-spacing:-.01em;font-family:var(--serif);font-weight:700;color:var(--ink)}
+  .feat p{margin:0;font-size:14.5px;color:var(--ink-soft)}
+
+  /* ---------- тарифы + консоль ---------- */
+  .plans-layout{display:grid;grid-template-columns:390px 1fr;gap:28px;align-items:start}
+  .console{
+    position:sticky;top:94px;
+    border-radius:var(--radius);overflow:hidden;
+    background:var(--card);border:1px solid var(--line-strong);
+    box-shadow:var(--shadow-paper);
+    transform:rotate(-.4deg);
+  }
+  .console-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(255,255,255,.03);border-bottom:1px dashed var(--line-strong);font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .console-body{padding:18px 16px 20px;font-family:var(--mono);font-size:13.5px}
+  .console-line{color:var(--ink);padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .console-line.dim{color:var(--ink-soft)}
+  .console-list{display:grid;gap:3px;margin:8px 0 12px}
+  .console-row{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    background:transparent;border:1px solid transparent;border-radius:10px;
+    padding:7px 10px 7px 8px;cursor:pointer;font-family:var(--mono);font-size:13px;color:var(--ink);
+    transition:background .15s,border-color .15s;
+  }
+  .console-row::before{content:"›";width:10px;color:transparent;font-weight:700;flex:none;margin-right:-2px;transition:color .15s}
+  .console-row .num{color:var(--clay-deep);font-weight:700;width:12px;flex:none}
+  .console-row:hover{background:var(--card-2)}
+  .console-row[aria-pressed="true"]{background:var(--sage-tint);border-color:rgba(56,189,248,.42)}
+  .console-row[aria-pressed="true"]::before{color:var(--sage-deep)}
+  .console-row[data-plan="8"] .num{color:var(--mustard-deep)}
+  .console-row[data-plan="8"][aria-pressed="true"]{background:var(--mustard-tint);border-color:rgba(52,211,153,.46)}
+  .console-row[data-plan="8"][aria-pressed="true"]::before{color:var(--mustard-deep)}
+  .console-row .dur{margin-left:auto;font-size:11.5px;color:var(--ink-faint)}
+  .prompt{display:flex;align-items:center;gap:6px;color:var(--ink);padding-top:10px;border-top:1px dashed var(--line-strong);flex-wrap:wrap}
+  .prompt .arrow{color:var(--sage-deep);font-weight:700}
+  .prompt .value{color:var(--sage-deep);font-weight:700}
+  .prompt .caret{display:inline-block;width:8px;height:15px;background:var(--sage-deep);animation:blink 1.05s steps(1) infinite;margin-left:2px;border-radius:1px}
+  @keyframes blink{50%{opacity:0}}
+  .console-note{
+    margin:14px 0 0;padding:10px 13px;border-radius:12px;
+    background:var(--card);border:1px dashed var(--line-strong);
+    font-family:var(--sans);font-size:13.5px;color:var(--ink-soft);line-height:1.5;
+  }
+
+  .plan-detail{
+    border-radius:var(--radius);padding:30px 30px 26px;
+    background:var(--card);border:1px solid var(--line-strong);
+    box-shadow:var(--shadow-paper);
+    position:relative;overflow:hidden;
+    transition:border-color .3s,box-shadow .3s,background .3s;
+  }
+  .plan-detail[data-plan="8"]{
+    background:linear-gradient(160deg,rgba(52,211,153,.14),var(--card) 62%);
+    border-color:rgba(52,211,153,.5);
+    box-shadow:0 2px 0 rgba(0,0,0,.45),0 24px 48px -26px rgba(52,211,153,.22);
+  }
+  .plan-detail::before{ /* мягкое пятно вместо свечения */
+    content:"";position:absolute;width:360px;height:360px;border-radius:50%;
+    right:-130px;top:-150px;pointer-events:none;
+    background:radial-gradient(circle,rgba(56,189,248,.12),transparent 68%);
+  }
+  .plan-detail[data-plan="8"]::before{background:radial-gradient(circle,rgba(52,211,153,.18),transparent 68%)}
+  .pd-top{display:flex;align-items:flex-start;gap:20px;justify-content:space-between;position:relative}
+  .pd-label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px}
+  .pd-name{font-family:var(--serif);font-size:clamp(28px,3.3vw,38px);font-weight:700;letter-spacing:-.015em;line-height:1.1;margin:0;color:var(--ink)}
+  .plan-detail[data-plan="8"] .pd-name{color:var(--mustard-deep)}
+  .pd-price{text-align:right;flex:none}
+  .pd-price b{font-family:var(--mono);font-size:31px;letter-spacing:-.03em;display:block;line-height:1.1;color:var(--ink)}
+  .pd-price span{font-size:12.5px;color:var(--ink-soft)}
+  .pd-desc{color:var(--ink-soft);margin:14px 0 20px;font-size:15px;max-width:56ch;position:relative}
+  .pd-perks{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;position:relative}
+  .pd-perks li{display:flex;align-items:flex-start;gap:9px;font-size:14.5px;color:var(--ink)}
+  .pd-perks svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--sage-deep)}
+  .plan-detail[data-plan="8"] .pd-perks svg{color:var(--mustard-deep)}
+  .pd-meta{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px;position:relative}
+  .chip{
+    font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line-strong);color:var(--ink-soft);
+  }
+  .chip.hot{background:var(--mustard-tint);border-color:rgba(52,211,153,.45);color:var(--mustard-deep)}
+  .pd-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:relative}
+  .pd-note{font-size:12.5px;color:var(--ink-faint)}
+  .eternity{
+    display:none;align-items:center;gap:16px;margin:0 0 20px;padding:14px 18px;border-radius:14px;
+    background:var(--mustard-tint);border:1px dashed rgba(52,211,153,.55);position:relative;
+  }
+  .plan-detail[data-plan="8"] .eternity{display:flex}
+  .eternity .inf-sym{font-family:var(--mono);font-size:42px;line-height:1;font-weight:700;color:var(--mustard-deep);flex:none}
+  .eternity p{margin:0;font-size:13.5px;color:#b9efdb;line-height:1.5}
+  .eternity p b{color:#e3fff5;font-weight:700}
+
+  .all-plans{margin-top:32px}
+  .all-plans h3{font-family:var(--serif);font-size:21px;margin:0 0 16px;letter-spacing:-.01em;color:var(--ink)}
+  .all-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .plan-card{
+    text-align:left;cursor:pointer;border-radius:15px;padding:15px 15px 13px;
+    background:var(--card);border:1px solid var(--line);
+    display:flex;flex-direction:column;gap:3px;min-height:110px;
+    box-shadow:2px 2px 0 rgba(0,0,0,.4);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  .plan-card:hover{transform:translate(-1px,-3px);border-color:var(--line-strong);box-shadow:4px 6px 0 rgba(0,0,0,.5)}
+  .plan-card[aria-pressed="true"]{border-color:var(--sage);background:var(--sage-tint);box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+  .plan-card .pc-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+  .plan-card .pc-num{color:var(--clay-deep);font-weight:700}
+  .plan-card .pc-name{font-weight:650;font-size:15px;letter-spacing:-.005em;margin-top:6px;line-height:1.3;color:var(--ink)}
+  .plan-card .pc-price{margin-top:auto;padding-top:8px;font-family:var(--mono);font-size:13.5px;color:var(--ink-soft)}
+  .plan-card[data-plan="8"]{background:var(--mustard-tint);border-color:rgba(52,211,153,.42);box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .plan-card[data-plan="8"] .pc-num,.plan-card[data-plan="8"] .pc-price{color:var(--mustard-deep)}
+  .plan-card[data-plan="8"][aria-pressed="true"]{border-color:var(--mustard);background:rgba(52,211,153,.2);box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+  .plan-card .pc-name .inf{font-family:var(--mono);font-size:16px;color:var(--mustard-deep)}
+
+  /* бесплатная версия в списке тарифов */
+  .plan-card.free-card{
+    width:100%;flex-direction:row;align-items:center;gap:14px;min-height:0;
+    padding:14px 16px;margin-bottom:12px;
+    border-style:dashed;border-color:rgba(91,157,245,.45);
+    background:rgba(91,157,245,.07);
+  }
+  .plan-card.free-card:hover{border-color:rgba(91,157,245,.7);background:rgba(91,157,245,.11)}
+  .plan-card.free-card[aria-pressed="true"]{border-style:solid;border-color:var(--clay);background:rgba(91,157,245,.15);box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+  .free-card .fc-badge{
+    flex:none;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    padding:5px 10px;border-radius:9px;background:var(--clay-tint);color:var(--clay-deep);border:1px solid rgba(91,157,245,.35);
+  }
+  .free-card .fc-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;text-align:left}
+  .free-card .pc-name{margin-top:0}
+  .free-card .fc-sub{font-size:12.5px;color:var(--ink-soft);line-height:1.4}
+  .free-card .fc-price{flex:none;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--clay-deep)}
+
+  /* выделение бесплатной версии в карточке тарифа */
+  .plan-detail[data-plan="0"]{
+    background:linear-gradient(160deg,rgba(91,157,245,.14),var(--card) 62%);
+    border-color:rgba(91,157,245,.5);
+    box-shadow:0 2px 0 rgba(0,0,0,.45),0 24px 48px -26px rgba(91,157,245,.25);
+  }
+  .plan-detail[data-plan="0"]::before{background:radial-gradient(circle,rgba(91,157,245,.18),transparent 68%)}
+  .plan-detail[data-plan="0"] .pd-perks svg{color:var(--clay-deep)}
+
+  /* ---------- сравнение версий ---------- */
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .compare-wrap{
+    overflow-x:auto;-webkit-overflow-scrolling:touch;
+    border-radius:var(--radius);border:1px solid var(--line-strong);
+    background:var(--card);box-shadow:var(--shadow-paper);
+  }
+  .compare{width:100%;min-width:760px;border-collapse:collapse;text-align:center;font-size:14.5px}
+  .compare th,.compare td{padding:13px 16px;border-bottom:1px solid var(--line)}
+  .compare thead th{padding:18px 16px 16px;vertical-align:bottom;border-bottom:1px solid var(--line-strong)}
+  .compare thead .cmp-feat{text-align:left;font-weight:600;color:var(--ink-soft);font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+  .compare .cmp-name{display:block;font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+  .compare .cmp-sub{display:block;margin-top:3px;font-size:12px;font-weight:500;color:var(--ink-soft)}
+  .compare .cmp-free .cmp-name{color:var(--clay-deep)}
+  .compare .cmp-pro .cmp-name{color:var(--sage-deep)}
+  .compare .cmp-inf{background:var(--mustard-tint)}
+  .compare .cmp-inf .cmp-name{color:var(--mustard-deep)}
+  .compare .cmp-inf .inf{font-family:var(--sans);font-size:.9em}
+  .compare tbody th{text-align:left;font-weight:500;color:var(--ink);width:38%}
+  .compare tbody td{font-weight:600}
+  .compare tbody td.yes{color:var(--mustard-deep)}
+  .compare tbody td.no{color:var(--ink-faint);font-weight:500}
+  .compare tbody td.part{color:var(--ink-soft);font-weight:500;font-size:13.5px}
+  .compare tbody td:nth-child(4),.compare tfoot td:nth-child(4){background:rgba(52,211,153,.06)}
+  .compare tbody tr:last-child th,.compare tbody tr:last-child td{border-bottom:1px solid var(--line-strong)}
+  .compare tr.cmp-group th{
+    text-align:left;padding:16px 16px 7px;background:rgba(255,255,255,.025);
+    font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-faint);font-weight:700;border-bottom:1px solid var(--line);
+  }
+  .compare-note{margin:16px 0 0;max-width:86ch;font-size:13px;line-height:1.55;color:var(--ink-faint)}
+  .compare tfoot th,.compare tfoot td{padding:16px;border-bottom:0}
+  .compare tfoot .cmp-feat{text-align:left;font-weight:600;color:var(--ink-soft);font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+  .btn-sm{padding:9px 14px;font-size:13.5px;border-radius:12px}
+
+  /* ---------- FAQ: плавный аккордеон ---------- */
+  .faq{display:grid;gap:12px;max-width:820px}
+  .faq-item{
+    border-radius:16px;border:1px solid var(--line);background:var(--card);
+    box-shadow:var(--shadow-soft);overflow:hidden;
+    transition:border-color .25s ease,box-shadow .25s ease,background .25s ease;
+  }
+  .faq-item.open{
+    border-color:var(--line-strong);
+    box-shadow:0 0 0 1px rgba(56,189,248,.18),var(--shadow-soft);
+  }
+  .faq-q{
+    width:100%;background:none;border:0;cursor:pointer;text-align:left;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:17px 22px;font-weight:650;font-size:16px;line-height:1.4;color:var(--ink);
+    transition:color .2s ease;
+  }
+  .faq-q:hover,.faq-q:focus-visible{color:var(--sage-deep)}
+  .faq-q .plus{
+    width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--line-strong);
+    display:grid;place-items:center;font-family:var(--mono);font-size:15px;font-weight:400;color:var(--ink-soft);
+    background:var(--card-2);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),background .25s ease,color .25s ease,border-color .25s ease;
+  }
+  /* иконка не двигается при наведении — меняется только цвет */
+  .faq-q:hover .plus{background:var(--card-3);color:var(--ink)}
+  .faq-item.open .faq-q .plus{transform:rotate(45deg);background:var(--sage-tint);color:var(--sage-deep);border-color:rgba(56,189,248,.45)}
+  .faq-item.open .faq-q:hover .plus{background:var(--sage-tint);color:var(--sage-deep)}
+  /* плавное раскрытие по высоте: 0fr → 1fr */
+  .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1)}
+  .faq-item.open .faq-a{grid-template-rows:1fr}
+  .faq-a-inner{overflow:hidden;min-height:0}
+  .faq-a p{
+    margin:0;padding:0 22px 18px;color:var(--ink-soft);font-size:14.5px;line-height:1.6;max-width:70ch;
+    opacity:0;transform:translateY(-8px);
+    transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .faq-item.open .faq-a p{opacity:1;transform:none;transition-delay:.1s}
+
+  /* ---------- CTA-полоса ---------- */
+  .cta-band{
+    border-radius:24px;padding:46px 42px;position:relative;overflow:hidden;
+    background:var(--card);
+    border:1px solid var(--line-strong);
+    box-shadow:var(--shadow-paper);
+    display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;
+  }
+  .cta-band::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(340px 240px at 88% 10%,rgba(52,211,153,.16),transparent 70%),
+      radial-gradient(320px 240px at 4% 100%,rgba(56,189,248,.14),transparent 70%);
+  }
+  .cta-band::after{
+    content:"∞";position:absolute;right:26px;top:50%;transform:translateY(-48%) rotate(6deg);
+    font-family:var(--mono);font-size:200px;line-height:1;font-weight:700;
+    color:rgba(56,189,248,.09);pointer-events:none;
+  }
+  .cta-band h2{margin:0 0 8px;font-size:clamp(24px,3vw,34px);letter-spacing:-.015em;font-family:var(--serif);font-weight:700;color:var(--ink)}
+  .cta-band p{margin:0;color:var(--ink-soft);max-width:52ch}
+  .cta-band .btn{position:relative}
+  .cta-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:relative}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--ink-soft);font-size:13.5px;background:rgba(255,255,255,.02)}
+  .foot-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .foot-links{display:flex;gap:22px;flex-wrap:wrap}
+  .foot-links a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--mustard);text-underline-offset:4px}
+  .foot-note{width:100%;font-size:12px;color:var(--ink-faint);margin:0}
+
+  /* ---------- уведомление о cookie ---------- */
+  .cookie-banner{
+    position:fixed;left:0;right:0;bottom:0;z-index:80;padding:14px 0 16px;
+    background:rgba(13,17,22,.97);border-top:1px solid var(--line-strong);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .cookie-banner.is-hidden{display:none}
+  .cookie-inner{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .cookie-inner p{margin:0;flex:1;min-width:240px;font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
+  .cookie-inner p b{color:var(--ink);font-weight:600}
+  .cookie-inner a{color:var(--sage-deep);text-decoration:underline;text-underline-offset:3px}
+  .cookie-inner a:hover{color:#b9e6fd}
+
+  /* ---------- анимации ---------- */
+  /* плавный вход hero при загрузке */
+  .hero .hero-grid > div{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+  .hero .hero-grid > div:last-child{animation-delay:.12s}
+  .hero .note{animation:noteIn .55s cubic-bezier(.2,.8,.2,1) .1s both}
+  h1 .line{animation:rise .75s cubic-bezier(.2,.8,.2,1) both}
+  h1 .line:nth-child(1){animation-delay:.14s}
+  h1 .line:nth-child(2){animation-delay:.22s}
+  h1 .line:nth-child(3){animation-delay:.30s}
+  h1 .line:nth-child(4){animation-delay:.38s}
+  .lead{animation:rise .75s cubic-bezier(.2,.8,.2,1) .44s both}
+  .hero-actions{animation:rise .75s cubic-bezier(.2,.8,.2,1) .52s both}
+  .hero-stats{animation:rise .75s cubic-bezier(.2,.8,.2,1) .60s both}
+  h1 .mark svg{animation:drawLine 1s ease .7s both}
+  h1 .inf{animation:infFloat 3.4s ease-in-out 1s infinite}
+  .note i{animation:pulse 2.2s ease-in-out infinite}
+  h1 .mark svg path{stroke-dasharray:220;stroke-dashoffset:220;animation:drawLine 1.1s ease .55s forwards}
+
+  .fact{transition:transform .25s ease,border-color .25s ease,background .25s ease}
+  .fact:hover{transform:translateY(-3px);border-color:var(--line-strong);background:var(--card-3)}
+  .fact b{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .fact:nth-child(1) b{animation-delay:.55s}
+  .fact:nth-child(2) b{animation-delay:.65s}
+  .fact:nth-child(3) b{animation-delay:.75s}
+  .fact:nth-child(4) b{animation-delay:.85s}
+
+  /* блик на основных кнопках */
+  .btn-primary,.btn-amber{position:relative;overflow:hidden}
+  .btn-primary::after,.btn-amber::after{
+    content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
+    background:linear-gradient(110deg,transparent,rgba(255,255,255,.38),transparent);
+    transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite;
+  }
+  .btn-primary:hover::after,.btn-amber:hover::after{animation-duration:1.6s}
+
+  /* появление при прокрутке */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.visible{opacity:1;transform:none}
+
+  /* карточки возможностей: лесенка и лёгкий наклон */
+  .features .feat{opacity:0;transform:translateY(22px) rotate(var(--tilt,0deg));transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0) * 70ms)}
+  .features .feat:nth-child(1){--i:0}
+  .features .feat:nth-child(2){--i:1}
+  .features .feat:nth-child(3){--i:2}
+  .features .feat:nth-child(4){--i:3}
+  .features .feat:nth-child(5){--i:4}
+  .features .feat:nth-child(6){--i:5}
+  .features .feat:nth-child(3n+1){--tilt:-.35deg}
+  .features .feat:nth-child(3n+3){--tilt:.35deg}
+  .features .feat.reveal.visible{opacity:1;transform:rotate(var(--tilt,0deg))}
+  .features .feat.reveal.visible:hover{transform:translateY(-4px) rotate(0deg);box-shadow:0 24px 40px -22px rgba(0,0,0,.85);border-color:var(--line-strong);transition-delay:0s}
+  .feat .f-ic{transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
+  .feat:hover .f-ic{transform:scale(1.08) rotate(-6deg)}
+
+  /* консоль и карточка тарифа */
+  .console-row{transition:background .15s,border-color .15s,transform .15s}
+  .console-row:hover{transform:translateX(3px)}
+  .console-row[aria-pressed="true"]{animation:selectPop .3s ease}
+  .plan-detail.pop{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+  .plan-detail .pd-price b{display:inline-block;transform-origin:right center}
+  .plan-detail.pop .pd-price b{animation:priceIn .45s cubic-bezier(.2,.8,.2,1)}
+  .plan-detail.pop .pd-perks li{animation:rise .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+  .plan-detail.pop .pd-meta .chip{animation:rise .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:.15s}
+  .all-plans.visible .plan-card{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
+  .plan-card:hover{transform:translate(-2px,-4px) rotate(-.6deg)}
+  .plan-card[aria-pressed="true"] .pc-price{animation:priceIn .35s ease}
+  .eternity .inf-sym{animation:infGlow 2.6s ease-in-out infinite}
+  .eternity{position:relative;overflow:hidden}
+  .eternity::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);
+    transform:translateX(-100%);animation:flash 5s ease-in-out infinite;
+  }
+
+  /* таблица сравнения: подсветка строки и колонки */
+  .compare tbody tr{transition:background .2s ease}
+  .compare tbody tr:not(.cmp-group):hover{background:rgba(56,189,248,.06)}
+  .compare tbody tr:not(.cmp-group):hover th{color:var(--sage-deep)}
+  .compare tbody th{transition:color .2s ease}
+  .compare tbody td{transition:background .2s ease}
+  .compare-wrap.visible tbody td.yes,.compare-wrap.visible tbody td.part{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+  .compare-wrap.visible tbody tr:nth-child(odd) td{animation-delay:.08s}
+  .compare-wrap.visible tbody tr:nth-child(3n) td{animation-delay:.16s}
+  .compare tfoot td{padding:16px}
+
+  /* CTA-полоса и кнопки-якоря */
+  .cta-band::after{animation:infDrift 7s ease-in-out infinite}
+  .cta-band .btn-ghost,.cta-band .btn-amber{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+  .btn:active{transform:translate(1px,1px) scale(.98)}
+
+  /* орбы фона и пузырьки */
+  .orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;z-index:-1;animation:drift 16s ease-in-out infinite alternate}
+  .orb.a{width:360px;height:360px;left:-100px;top:10%;background:radial-gradient(circle,rgba(56,189,248,.35),transparent 65%)}
+  .orb.b{width:420px;height:420px;right:-120px;top:42%;background:radial-gradient(circle,rgba(52,211,153,.28),transparent 65%);animation-delay:-5s}
+  .orb.c{width:380px;height:380px;left:35%;top:75%;background:radial-gradient(circle,rgba(91,157,245,.28),transparent 65%);animation-delay:-9s}
+  .bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+  .bubbles i{position:absolute;bottom:-30px;border-radius:50%;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.28);animation:floatUp linear infinite}
+  .features,.hero,.plans-layout,.cta-band{position:relative}
+
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes noteIn{from{opacity:0;transform:translateY(10px) rotate(-4deg)}to{opacity:1;transform:translateY(0) rotate(-1.2deg)}}
+  @keyframes drawLine{to{stroke-dashoffset:0}}
+  @keyframes infFloat{50%{transform:translateY(-5px) rotate(6deg)}}
+  @keyframes pulse{50%{opacity:.35;box-shadow:0 0 0 6px rgba(91,157,245,.12)}}
+  @keyframes shine{0%,60%{left:-70%}100%{left:130%}}
+  @keyframes selectPop{0%{transform:scale(.985)}60%{transform:scale(1.012)}100%{transform:scale(1)}}
+  @keyframes pop{0%{transform:scale(.975);opacity:.75}60%{transform:scale(1.008)}100%{transform:scale(1);opacity:1}}
+  @keyframes priceIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes infGlow{50%{text-shadow:0 0 22px rgba(52,211,153,.75);transform:scale(1.06)}}
+  @keyframes flash{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  @keyframes infDrift{50%{transform:translateY(-50%) rotate(-6deg) scale(1.06)}}
+  @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(46px,30px,0) scale(1.15)}}
+  @keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:1}100%{transform:translateY(-110vh) scale(1.25);opacity:0}}
+
+  /* ---------- адаптив ---------- */
+  @media (max-width:1020px){
+    .hero-grid{grid-template-columns:1fr;gap:48px}
+    .lead{max-width:60ch}
+    .plans-layout{grid-template-columns:1fr}
+    .console{position:static;transform:none}
+    .features{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:760px){
+    nav.main{
+      position:absolute;left:0;right:0;top:70px;flex-direction:column;gap:0;
+      background:var(--bg);border-bottom:1px solid var(--line);
+      padding:6px 22px 14px;display:none;
+    }
+    nav.main.open{display:flex}
+    nav.main a{padding:12px 0;border-bottom:1px dashed var(--line)}
+    nav.main a::after{display:none}
+    .burger{display:inline-flex}
+    .site-cta{display:none}
+    .hero{padding:46px 0 40px}
+    .features{grid-template-columns:1fr}
+    .feat{transform:none}
+    .all-grid{grid-template-columns:repeat(2,1fr)}
+    .pd-perks{grid-template-columns:1fr}
+    .pd-top{flex-direction:column;gap:8px}
+    .pd-price{text-align:left}
+    .cta-band{padding:34px 24px}
+    .cta-band::after{font-size:130px;right:-8px}
+    .float-chip.c1{right:0;top:-16px}
+    .float-chip.c2{left:0;bottom:-22px}
+    .hero-stats{gap:22px}
+    .plan-detail{padding:24px 20px 22px}
+    .cookie-inner{gap:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+    html{scroll-behavior:auto}
+    .reveal,.features .feat,.features .feat.reveal.visible,.plan-detail.pop .pd-perks li,.plan-detail.pop .pd-meta .chip{opacity:1;transform:none;transition-delay:0s}
+    h1 .mark svg path{stroke-dashoffset:0}
+    .orb,.bubbles{display:none}
+    .btn-primary::after,.btn-amber::after,.eternity::after{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true"></div>
+<div class="orb a" aria-hidden="true"></div>
+<div class="orb b" aria-hidden="true"></div>
+<div class="orb c" aria-hidden="true"></div>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="logo" href="#top" aria-label="OptiSwagic — на главную">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#06131c"/></svg>
+      </span>
+      <span>Opti<b>Swagic</b></span>
+    </a>
+    <nav class="main" id="mainNav" aria-label="Основная навигация">
+      <a href="#features">Возможности</a>
+      <a href="#plans">Тарифы</a>
+      <a href="#compare">Сравнение</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#start">Начать</a>
+    </nav>
+    <a class="btn btn-primary site-cta" href="#plans">Выбрать тариф</a>
+    <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="note"><i></i>Оптимизатор для ПК и игр</span>
+        <h1>
+          <span class="line">OptiSwagic —</span>
+          <span class="line">больше <span class="mark">FPS<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9c18-5 37-6 55-3 18 2 37 1 57-3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span>,</span>
+          <span class="line">меньше лагов.</span>
+          <span class="line forever">Навсегда <span class="inf" aria-hidden="true">∞</span></span>
+        </h1>
+        <p class="lead">Optiswagic — оптимизатор для Windows: <b>1500+ команд PowerShell, 8 пресетов в один клик, игровой буст, очистка UWP, сеть, драйверы и каталог из 1500+ программ.</b> Бесплатная версия Free работает без ключа, ключ Pro открывает все возможности.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#plans">Выбрать тариф</a>
+          <button class="btn btn-ghost" id="freeHeroBtn" type="button">Скачать бесплатно</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><strong>1500+</strong><span>команд PowerShell</span></div>
+          <div class="hstat"><strong>8</strong><span>пресетов в 1 клик</span></div>
+          <div class="hstat"><strong>1500+</strong><span>программ в каталоге</span></div>
+          <div class="hstat"><strong>0 ₽</strong><span>версия Free</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="dash">
+          <div class="dash-top">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="dash-title">optiswagic.exe</span>
+            <span class="dash-pill">Free и Pro</span>
+          </div>
+
+          <div class="fact-grid">
+            <div class="fact"><b>1500+</b><span>команд PowerShell в 9 категориях</span></div>
+            <div class="fact"><b>8</b><span>пресетов оптимизации в один клик</span></div>
+            <div class="fact"><b>1500+</b><span>программ в каталоге с установкой через Winget</span></div>
+            <div class="fact"><b>25</b><span>команд PowerShell доступно в версии Free</span></div>
+          </div>
+
+          <p class="fact-note">Без ключа приложение работает в версии Free. Ключ Pro открывает все 1500+ команд, 8 пресетов, Game Boost, Debloat UWP, сеть и драйверы, каталог софта и раздел «Рабочий стол».</p>
+        </div>
+
+        <div class="float-chip c1" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
+          Ключ привязан к ID устройства
+        </div>
+        <div class="float-chip c2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>
+          Срок 666 лет — это ∞
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВОЗМОЖНОСТИ -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Возможности</span>
+        <h2>Что умеет Optiswagic</h2>
+        <p>Всё в одном окне: от характеристик железа и датчиков температуры до установки программ через Winget.</p>
+      </div>
+      <div class="features">
+        <article class="feat reveal">
+          <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+          <h3>Системный монитор</h3>
+          <p>Характеристики ПК, датчики температуры платы, видеокарты и SMART, оперативная память, накопители, Wi‑Fi и Bluetooth.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></div>
+          <h3>1500+ команд PowerShell</h3>
+          <p>Готовые команды с поиском и категориями: оптимизация, интерфейс, приватность, сеть, обслуживание, диагностика, безопасность, аудио и видео, реестр. В Free — первые 25.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>
+          <h3>8 пресетов в один клик</h3>
+          <p>Игровой буст, глубокая уборка, приватность, турбо-сеть, отклик меню, ускорение SSD, энергосбережение и откат в стандарт Windows.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 12h4M9 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg></div>
+          <h3>Игровой центр</h3>
+          <p>Game Boost «Максимальный FPS», очистка ОЗУ, HAGS, отключение Game DVR, сброс кэша шейдеров, приоритет CPU и парковка ядер, Debloat UWP.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+          <h3>Сеть и драйверы</h3>
+          <p>Пинг, кэш DNS и активные TCP-подключения, игровой DNS Cloudflare, сброс стека TCP/IP, список установленных драйверов.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <h3>Софт и рабочий стол</h3>
+          <p>Каталог из 1500+ программ с пакетной установкой через Winget, порядок файлов на рабочем столе, таймер выключения и питание.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ТАРИФЫ + КОНСОЛЬ -->
+  <section id="plans">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Тарифы</span>
+        <h2>Free или Pro — от 30 минут до бесконечности</h2>
+        <p>Как в генераторе ключей: восемь сроков лицензии Pro. Восьмой — <b>666 лет</b>, то есть навсегда. Бесплатная версия Free доступна без ключа.</p>
+      </div>
+
+      <div class="plans-layout">
+        <!-- консоль -->
+        <div class="reveal">
+          <div class="console" aria-label="Меню выбора тарифа">
+            <div class="console-bar">
+              <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span>OptiSwagic — подписка</span>
+            </div>
+            <div class="console-body">
+              <div class="console-line dim">Выберите версию или срок подписки:</div>
+              <div class="console-list" id="consoleList" role="group" aria-label="Версия и срок подписки"></div>
+              <div class="prompt" aria-live="polite">
+                <span>Ваш выбор (0–8):</span>
+                <span class="arrow" aria-hidden="true">&gt;</span>
+                <span class="value" id="promptValue">8</span>
+                <span class="caret" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+          <p class="console-note">Нажмите на нужную строку — или просто наберите цифру от 0 до 8 на клавиатуре. «0» — бесплатная версия Free, «8» — тариф 666 лет, это бесконечность.</p>
+        </div>
+
+        <!-- выбранный тариф -->
+        <div>
+          <div class="plan-detail reveal" id="planDetail" data-plan="8" aria-live="polite">
+            <div class="pd-top">
+              <div>
+                <div class="pd-label" id="pdLabel">Тариф 8 из 8</div>
+                <h3 class="pd-name" id="pdName">666 лет — бесконечность</h3>
+              </div>
+              <div class="pd-price">
+                <b id="pdPrice">14 990 ₽</b>
+                <span id="pdPriceNote">один раз, навсегда</span>
+              </div>
+            </div>
+            <p class="pd-desc" id="pdDesc">Максимальный срок лицензии. 666 лет в меню — это бесконечность: Optiswagic Pro и все обновления остаются с вами навсегда.</p>
+
+            <div class="eternity">
+              <span class="inf-sym" aria-hidden="true">∞</span>
+              <p><b>666 лет = бесконечность.</b> Срок не нужно продлевать: ключ активируется один раз и действует бессрочно.</p>
+            </div>
+
+            <ul class="pd-perks" id="pdPerks"></ul>
+
+            <div class="pd-meta" id="pdMeta"></div>
+
+            <div class="pd-actions">
+              <button class="btn btn-amber" id="pdBtn" type="button">Оформить «666 лет — ∞»</button>
+              <span class="pd-note" id="pdNote" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="all-plans reveal">
+            <h3>Все тарифы</h3>
+            <button class="plan-card free-card" data-plan="0" type="button" aria-pressed="false">
+              <span class="fc-badge">Free</span>
+              <span class="fc-text">
+                <span class="pc-name">Бесплатная версия</span>
+                <span class="fc-sub">монитор и датчики, 25 команд PowerShell, очистка ОЗУ, сеть, устройства и автозапуск — навсегда</span>
+              </span>
+              <span class="fc-price">0 ₽</span>
+            </button>
+            <div class="all-grid" id="allGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- СРАВНЕНИЕ ВЕРСИЙ -->
+  <section id="compare">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Сравнение версий</span>
+        <h2>Free и Optiswagic Pro — что входит</h2>
+        <p>Таблица сверена с самим приложением Optiswagic (сборка 0.2.0): слева — что доступно без ключа, справа — что открывает ключ Pro на выбранный срок.</p>
+      </div>
+      <div class="compare-wrap reveal">
+        <table class="compare">
+          <caption class="sr-only">Сравнение версий Optiswagic: Free, Pro и Pro на 666 лет</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="cmp-feat">Возможность</th>
+              <th scope="col" class="cmp-col cmp-free"><span class="cmp-name">Free</span><span class="cmp-sub">0 ₽ · без ключа</span></th>
+              <th scope="col" class="cmp-col cmp-pro"><span class="cmp-name">Pro</span><span class="cmp-sub">от 149 ₽ · 8 сроков</span></th>
+              <th scope="col" class="cmp-col cmp-inf"><span class="cmp-name">Pro 666 <span class="inf">∞</span></span><span class="cmp-sub">14 990 ₽ · навсегда</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="cmp-group"><th colspan="4" scope="colgroup">Мониторинг системы</th></tr>
+            <tr>
+              <th scope="row">Характеристики ПК: CPU, GPU, ОЗУ, накопители, сеть</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Датчики температуры: плата, видеокарта, SMART</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Логи и настройки приложения</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+
+            <tr class="cmp-group"><th colspan="4" scope="colgroup">PowerShell</th></tr>
+            <tr>
+              <th scope="row">Команды PowerShell</th>
+              <td class="part">первые 25 из 1500+</td><td class="yes">✓ все 1500+</td><td class="yes">✓ все 1500+</td>
+            </tr>
+            <tr>
+              <th scope="row">Пресеты оптимизации в 1 клик</th>
+              <td class="no">—</td><td class="yes">✓ 8 пресетов</td><td class="yes">✓ 8 пресетов</td>
+            </tr>
+
+            <tr class="cmp-group"><th colspan="4" scope="colgroup">Игровой центр</th></tr>
+            <tr>
+              <th scope="row">Очистка ОЗУ перед игрой</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Отключение акселерации мыши (Raw 1:1)</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Твики GPU и CPU: HAGS, Game DVR, кэш шейдеров, парковка ядер, план питания</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Game Boost «Активировать максимальный FPS»</th>
+              <td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Удаление встроенных UWP-приложений (Debloat)</th>
+              <td class="no">—</td><td class="yes">✓ 8 приложений</td><td class="yes">✓ 8 приложений</td>
+            </tr>
+
+            <tr class="cmp-group"><th colspan="4" scope="colgroup">Сеть и драйверы</th></tr>
+            <tr>
+              <th scope="row">Пинг, кэш DNS, активные TCP-подключения</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Игровой DNS Cloudflare и сброс стека TCP/IP</th>
+              <td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Инструмент «Драйверы»: список и управление</th>
+              <td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+
+            <tr class="cmp-group"><th colspan="4" scope="colgroup">Софт и рабочий стол</th></tr>
+            <tr>
+              <th scope="row">Каталог программ и пакетная установка через Winget</th>
+              <td class="no">—</td><td class="yes">✓ 1500+ программ</td><td class="yes">✓ 1500+ программ</td>
+            </tr>
+            <tr>
+              <th scope="row">Раздел «Рабочий стол»: порядок файлов, таймер выключения, питание</th>
+              <td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <th scope="row">Инструменты: Устройства, Автозапуск, Диски, Логи, Настройки</th>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+
+            <tr class="cmp-group"><th colspan="4" scope="colgroup">Лицензия</th></tr>
+            <tr>
+              <th scope="row">Активация ключом</th>
+              <td class="part">не требуется</td><td class="part">ключ на срок</td><td class="part">ключ на 666 лет</td>
+            </tr>
+            <tr>
+              <th scope="row">Срок действия</th>
+              <td class="part">бессрочно, но с ограничениями Free</td><td class="part">от 30 минут до 2 лет</td><td class="yes">666 лет = ∞</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" class="cmp-feat">Выбор</th>
+              <td><button class="btn btn-ghost btn-sm" type="button" data-pick="0">Выбрать Free</button></td>
+              <td><button class="btn btn-primary btn-sm" type="button" data-pick="5">Выбрать Pro</button></td>
+              <td><button class="btn btn-amber btn-sm" type="button" data-pick="8">Выбрать 666 лет ∞</button></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="compare-note reveal">Как устроены версии в приложении: Free запускается сразу и показывает окно с предложением Pro; ограничения Free — первые 25 команд PowerShell, без пресетов, игрового буста, Debloat UWP, разделов «Софт и Сайты», «Рабочий стол», «Драйверы», без игрового DNS и сброса TCP/IP. Ключ Pro привязан к ID устройства (SWAG-XXXX-XXXX), активируется один раз и хранится в реестре Windows; при сроке 666 лет в программе пишется «на 666 лет».</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Вопросы</span>
+        <h2>Коротко о главном</h2>
+      </div>
+      <div class="faq reveal">
+        <div class="faq-item open">
+          <button class="faq-q" id="faq-q1" type="button" aria-expanded="true" aria-controls="faq-a1">Что входит в бесплатную версию Free?<span class="plus" aria-hidden="true">+</span></button>
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-a-inner"><p>Free — это 0 ₽ без ключа: системный монитор и датчики температуры, первые 25 команд PowerShell из 1500+, очистка ОЗУ, отключение акселерации мыши, твики GPU и CPU, пинг и кэш DNS, защита от вирусов, а также инструменты «Устройства», «Автозапуск», «Диски», «Логи» и «Настройки». Версия работает бессрочно.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" id="faq-q2" type="button" aria-expanded="false" aria-controls="faq-a2">Чем Free отличается от Pro?<span class="plus" aria-hidden="true">+</span></button>
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div class="faq-a-inner"><p>Ключ Pro открывает то, что в Free закрыто: оставшиеся команды PowerShell (всего 1500+) и 8 пресетов в один клик, Game Boost «Максимальный FPS», удаление UWP-приложений, игровой DNS и сброс TCP/IP, инструмент «Драйверы», каталог программ с пакетной установкой через Winget и раздел «Рабочий стол». Полное сравнение — в таблице выше.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" id="faq-q3" type="button" aria-expanded="false" aria-controls="faq-a3">Почему у тарифа «666 лет» написано «бесконечность»?<span class="plus" aria-hidden="true">+</span></button>
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div class="faq-a-inner"><p>666 лет — это самый длинный срок в меню выбора ключа (пункт 8). Фактически это бессрочная лицензия: ключ активируется один раз — и Optiswagic Pro остаётся с вами навсегда, продлевать ничего не нужно. В самом приложении такой срок так и отображается — «на 666 лет».</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" id="faq-q4" type="button" aria-expanded="false" aria-controls="faq-a4">Чем отличаются короткие тарифы Pro?<span class="plus" aria-hidden="true">+</span></button>
+          <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-a-inner"><p>Набор функций одинаковый на всех платных ключах — отличается только срок действия: 30 минут, 1 час, 5 часов, 10 дней, 1 месяц, 12 месяцев, 24 месяца или 666 лет. Короткие ключи удобны, если нужно проверить Pro перед покупкой или ускорить ПК к турниру и игровому вечеру.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" id="faq-q5" type="button" aria-expanded="false" aria-controls="faq-a5">Как активировать Pro и что делать со сроком 666 лет?<span class="plus" aria-hidden="true">+</span></button>
+          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>Приложение показывает ID устройства вида SWAG-XXXX-XXXX; по нему выдают ключ, который вводится в окне «Активация». Ключ привязан к устройству, сохраняется в реестре Windows и проверяется при запуске. Ключ со сроком 666 лет считается бессрочным: в программе он отображается как «на 666 лет».</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="start" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Готовы ускорить компьютер?</h2>
+          <p>Начните с бесплатной версии Free или выберите Pro — от 30 минут до 666 лет. Тариф «666 лет» действует бессрочно.</p>
+        </div>
+        <div class="cta-actions">
+          <button class="btn btn-ghost" type="button" data-pick="0">Скачать бесплатно</button>
+          <a class="btn btn-amber" href="#plans">Выбрать тариф «666 лет — ∞»</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <a class="logo" href="#top" aria-label="OptiSwagic — на главную">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#06131c"/></svg>
+      </span>
+      <span>Opti<b>Swagic</b></span>
+    </a>
+    <div class="foot-links">
+      <a href="#features">Возможности</a>
+      <a href="#plans">Тарифы</a>
+      <a href="#compare">Сравнение версий</a>
+      <a href="#faq">Вопросы</a>
+      <a href="privacy.html">Политика конфиденциальности</a>
+    </div>
+    <p class="foot-note">© 2026 Optiswagic. «Free», «Pro» и «Pro 666» — версии приложения Optiswagic.</p>
+  </div>
+</footer>
+
+<aside class="cookie-banner" id="cookieBanner" aria-label="Уведомление о файлах cookie" aria-hidden="false">
+  <div class="wrap cookie-inner">
+    <p><b>Мы используем файлы cookie.</b> Только необходимый — он запоминает, что вы уже видели это уведомление. Подробнее — в <a href="privacy.html">политике конфиденциальности</a>.</p>
+    <button class="btn btn-primary btn-sm" id="cookieAccept" type="button">Принять</button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- бесплатная версия и платные тарифы (сроки 4–8 — из меню, 1–3 добавлены для полноты) ---------- */
+  var FREE = {
+    n: 0, free: true, dur: "навсегда", full: "Free — бесплатная версия",
+    price: "0 ₽", priceNote: "бесплатно, без карты",
+    desc: "Бесплатная версия Optiswagic: системный монитор и датчики, первые 25 команд PowerShell из 1500+, очистка ОЗУ и базовые игровые твики, пинг и кэш DNS, а также инструменты «Устройства», «Автозапуск», «Диски» и «Логи». Работает без ключа и без ограничения по времени."
+  };
+
+  /* сроки 1–8 — как в генераторе ключей opti_gen */
+  var PLANS = [
+    { n: 1, dur: "30 минут",     full: "30 минут",            price: "149 ₽",    priceNote: "разовый доступ",          desc: "Короткий ключ на 30 минут: быстро проверить возможности Pro перед покупкой ключа на больший срок." },
+    { n: 2, dur: "1 час",        full: "1 час",               price: "299 ₽",   priceNote: "разовый доступ",          desc: "Ключ на один час: хватит, чтобы прогнать пресеты, почистить систему и оценить результат." },
+    { n: 3, dur: "5 часов",      full: "5 часов",             price: "499 ₽",   priceNote: "разовый доступ",          desc: "Пять часов Optiswagic Pro: игровой вечер, турнир или разовая глубокая настройка ПК." },
+    { n: 4, dur: "10 дней",      full: "10 дней",             price: "699 ₽",   priceNote: "разовый доступ",          desc: "Десять дней с полным набором функций Optiswagic Pro." },
+    { n: 5, dur: "1 месяц",      full: "1 месяц (30 дней)",   price: "999 ₽",   priceNote: "за месяц",                desc: "Месяц Optiswagic Pro: самый популярный короткий срок для игр и работы." },
+    { n: 6, dur: "12 месяцев",   full: "12 месяцев (1 год)",  price: "4 990 ₽", priceNote: "≈ 416 ₽ в месяц",          desc: "Год Optiswagic Pro: выгоднее месячного ключа, хватит на все сезонные обновления и игры." },
+    { n: 7, dur: "24 месяца",    full: "24 месяца (2 года)",  price: "8 490 ₽", priceNote: "≈ 354 ₽ в месяц",          desc: "Два года Optiswagic Pro по лучшей цене за месяц." },
+    { n: 8, dur: "666 лет — ∞",  full: "666 лет — бесконечность", price: "14 990 ₽", priceNote: "один раз, навсегда",   desc: "Максимальный срок лицензии. 666 лет в меню — это бесконечность: Optiswagic Pro и все обновления остаются с вами навсегда.", eternal: true }
+  ];
+
+  var PERKS_FREE = [
+    "Системный монитор и датчики",
+    "25 команд PowerShell из 1500+",
+    "Очистка ОЗУ и базовые игровые твики",
+    "Пинг, кэш DNS, активные подключения",
+    "Устройства, автозапуск, диски, логи"
+  ];
+  var PERKS_BASE = [
+    "Все 1500+ команд PowerShell",
+    "8 пресетов оптимизации в 1 клик",
+    "Игровой буст «Максимальный FPS»",
+    "Удаление UWP-приложений (Debloat)",
+    "Сеть, DNS и управление драйверами",
+    "Каталог софта + установка через Winget",
+    "Рабочий стол, питание и таймер выключения",
+    "Ключ привязан к ID устройства"
+  ];
+  var PERKS_ETERNAL = ["Всё из Optiswagic Pro", "Бессрочная лицензия — 666 лет = ∞", "Все будущие обновления", "Без продлений и списаний"];
+
+  var state = { plan: 8 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function getPlan(n) { return n === 0 ? FREE : PLANS[n - 1]; }
+
+  var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------- пузырьки фона ---------- */
+  var bubbles = $("bubbles");
+  if (bubbles && !reducedMotion) {
+    for (var bi = 0; bi < 12; bi++) {
+      var bub = document.createElement("i");
+      var size = 8 + Math.floor(Math.random() * 26);
+      bub.style.width = size + "px";
+      bub.style.height = size + "px";
+      bub.style.left = (4 + Math.random() * 92).toFixed(1) + "%";
+      bub.style.animationDuration = (16 + Math.random() * 16).toFixed(1) + "s";
+      bub.style.animationDelay = (-Math.random() * 22).toFixed(1) + "s";
+      bubbles.appendChild(bub);
+    }
+  }
+
+  /* ---------- консоль ---------- */
+  var consoleList = $("consoleList");
+  [FREE].concat(PLANS).forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "console-row";
+    b.dataset.plan = String(p.n);
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<span class="num">' + p.n + '</span><span>' + p.full + '</span><span class="dur">' + (p.free ? "0 ₽" : (p.eternal ? "∞" : "")) + '</span>';
+    b.addEventListener("click", function () { selectPlan(p.n); });
+    consoleList.appendChild(b);
+  });
+
+  /* ---------- сетка всех тарифов ---------- */
+  var allGrid = $("allGrid");
+  PLANS.forEach(function (p, idx) {
+    var b = document.createElement("button");
+    b.style.setProperty("--i", idx);
+    b.type = "button";
+    b.className = "plan-card";
+    b.dataset.plan = String(p.n);
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML =
+      '<span class="pc-top"><span class="pc-num">' + p.n + '</span><span>' + (p.eternal ? "∞" : p.dur) + '</span></span>' +
+      '<span class="pc-name">' + (p.eternal ? '666 лет <span class="inf">∞</span>' : p.full) + '</span>' +
+      '<span class="pc-price">' + p.price + '</span>';
+    b.addEventListener("click", function () { selectPlan(p.n); });
+    allGrid.appendChild(b);
+  });
+
+  /* ---------- отрисовка выбранного тарифа ---------- */
+  function renderPlan() {
+    var p = getPlan(state.plan);
+    var detail = $("planDetail");
+
+    detail.dataset.plan = String(p.n);
+    $("pdLabel").textContent = p.free ? "Версия Free" : "Тариф " + p.n + " из 8";
+    $("pdName").textContent = p.full;
+    $("pdPrice").textContent = p.price;
+    $("pdPriceNote").textContent = p.priceNote;
+    $("pdDesc").textContent = p.desc;
+    $("promptValue").textContent = String(p.n);
+    $("pdNote").textContent = "";
+
+    var perks = p.free ? PERKS_FREE : (p.eternal ? PERKS_ETERNAL : PERKS_BASE);
+    var perksEl = $("pdPerks");
+    perksEl.innerHTML = "";
+    perks.forEach(function (t, i) {
+      var li = document.createElement("li");
+      li.style.setProperty("--i", i);
+      li.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>' + t + '</span>';
+      perksEl.appendChild(li);
+    });
+
+    // мягкий «подскок» карточки при смене тарифа (без перезапуска анимации входа)
+    if (state.rendered) {
+      detail.classList.remove("pop");
+      void detail.offsetWidth;
+      detail.classList.add("pop");
+    }
+    state.rendered = true;
+
+    var meta = $("pdMeta");
+    meta.innerHTML = "";
+    var chips = p.free
+      ? [
+          { t: "Срок: навсегда", hot: false },
+          { t: "0 ₽ — без карты", hot: false },
+          { t: "Базовые функции", hot: false }
+        ]
+      : [
+          { t: "Срок: " + (p.eternal ? "666 лет = ∞" : p.full), hot: !!p.eternal },
+          { t: "Все функции Optiswagic Pro", hot: false },
+          { t: "Ключ привязан к ID устройства", hot: false }
+        ];
+    chips.forEach(function (c) {
+      var s = document.createElement("span");
+      s.className = "chip" + (c.hot ? " hot" : "");
+      s.textContent = c.t;
+      meta.appendChild(s);
+    });
+
+    var btn = $("pdBtn");
+    btn.textContent = p.free ? "Скачать бесплатно" : (p.eternal ? "Оформить «666 лет — ∞»" : "Оформить тариф «" + p.full + "»");
+    btn.className = "btn " + (p.free ? "btn-ghost" : (p.eternal ? "btn-amber" : "btn-primary"));
+
+    // переключаем активные состояния в консоли и сетке
+    document.querySelectorAll(".console-row").forEach(function (el) {
+      el.setAttribute("aria-pressed", el.dataset.plan === String(p.n) ? "true" : "false");
+    });
+    document.querySelectorAll(".plan-card").forEach(function (el) {
+      el.setAttribute("aria-pressed", el.dataset.plan === String(p.n) ? "true" : "false");
+    });
+  }
+
+  function selectPlan(n) {
+    if (n < 0 || n > 8 || n === state.plan) return;
+    state.plan = n;
+    renderPlan();
+  }
+
+  /* клавиши 0–8 (0 — бесплатная версия) */
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key >= "0" && e.key <= "8") selectPlan(parseInt(e.key, 10));
+  });
+
+  /* ---------- бесплатная версия, кнопки из таблицы сравнения и hero ---------- */
+  function pickAndShow(n) {
+    selectPlan(n);
+    var target = $("planDetail");
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  var freeCard = document.querySelector(".free-card");
+  if (freeCard) freeCard.addEventListener("click", function () { pickAndShow(0); });
+
+  var freeHeroBtn = $("freeHeroBtn");
+  if (freeHeroBtn) freeHeroBtn.addEventListener("click", function () { pickAndShow(0); });
+
+  document.querySelectorAll("[data-pick]").forEach(function (el) {
+    el.addEventListener("click", function () { pickAndShow(parseInt(el.dataset.pick, 10)); });
+  });
+
+  /* ---------- меню на мобильных ---------- */
+  var burger = $("burger");
+  var nav = $("mainNav");
+  burger.addEventListener("click", function () {
+    var open = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  });
+  nav.addEventListener("click", function (e) {
+    if (e.target.tagName === "A") {
+      nav.classList.remove("open");
+      burger.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  /* ---------- появление секций ---------- */
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("visible"); });
+  }
+
+  /* ---------- финальное оформление ---------- */
+  var pdBtn = $("pdBtn");
+  pdBtn.addEventListener("click", function () {
+    var p = getPlan(state.plan);
+    var note = $("pdNote");
+    if (p.free) {
+      note.textContent = "Free работает без ключа: запустите pc_optimizer.exe — версия уже активна.";
+      note.style.color = "#8bbdff";
+    } else {
+      note.textContent = "Ключ Pro «" + (p.eternal ? "666 лет — ∞" : p.full) + "»: напишите в Telegram @swag1c или Discord Sw4g1c и укажите ID устройства из приложения.";
+      note.style.color = p.eternal ? "#5fe3b4" : "#6fd0fb";
+    }
+  });
+
+  /* ---------- FAQ: плавный аккордеон ---------- */
+  document.querySelectorAll(".faq-item").forEach(function (item) {
+    var btn = item.querySelector(".faq-q");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var isOpen = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+  });
+
+  /* ---------- cookie-уведомление ---------- */
+  var COOKIE_NAME = "optiswagic_cookie_ok";
+  var cookieBanner = $("cookieBanner");
+
+  function hasCookieConsent() {
+    if (document.cookie && document.cookie.indexOf(COOKIE_NAME + "=1") !== -1) return true;
+    try { return !!(window.localStorage && localStorage.getItem(COOKIE_NAME) === "1"); } catch (e) { return false; }
+  }
+  function saveCookieConsent() {
+    try { document.cookie = COOKIE_NAME + "=1; max-age=15552000; path=/; SameSite=Lax"; } catch (e) {}
+    try { localStorage.setItem(COOKIE_NAME, "1"); } catch (e) {}
+  }
+  function clearCookieConsent() {
+    try { document.cookie = COOKIE_NAME + "=; max-age=0; path=/; SameSite=Lax"; } catch (e) {}
+    try { localStorage.removeItem(COOKIE_NAME); } catch (e) {}
+  }
+  function showCookieBanner(show) {
+    if (!cookieBanner) return;
+    cookieBanner.classList.toggle("is-hidden", !show);
+    cookieBanner.setAttribute("aria-hidden", show ? "false" : "true");
+  }
+  if (cookieBanner) {
+    showCookieBanner(!hasCookieConsent());
+    $("cookieAccept").addEventListener("click", function () { saveCookieConsent(); showCookieBanner(false); });
+  }
+
+  renderPlan();
+})();
+</script>
+</body>
+</html>
