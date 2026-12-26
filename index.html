@@ -325,6 +325,22 @@
   }
   .pay-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
   .pay-hint{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+
+  /* промокод */
+  .pd-old{display:block;font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);text-decoration:line-through;margin-top:2px}
+  .promo-row{margin:0 0 12px;padding-bottom:12px;border-bottom:1px dashed var(--line-strong)}
+  .promo-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .promo-form input{
+    flex:1;min-width:150px;padding:9px 12px;border-radius:11px;border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:14px;letter-spacing:.03em;
+    text-transform:uppercase;transition:border-color .2s ease,background .2s ease;
+  }
+  .promo-form input::placeholder{text-transform:none;color:var(--ink-faint);letter-spacing:0}
+  .promo-form input:focus{outline:2px solid var(--mustard);outline-offset:2px}
+  .promo-form input.is-ok{border-color:rgba(52,211,153,.65);background:var(--mustard-tint)}
+  .promo-msg{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-faint)}
+  .promo-msg.ok{color:var(--mustard-deep)}
+  .promo-msg.err{color:#f29b86}
   .eternity{
     display:none;align-items:center;gap:16px;margin:0 0 20px;padding:14px 18px;border-radius:14px;
     background:var(--mustard-tint);border:1px dashed rgba(52,211,153,.55);position:relative;
@@ -678,7 +694,6 @@
       <a href="#plans">Тарифы</a>
       <a href="#compare">Сравнение</a>
       <a href="#faq">Вопросы</a>
-      <a href="#start">Начать</a>
     </nav>
     <a class="btn btn-primary site-cta" href="#plans">Выбрать тариф</a>
     <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
@@ -827,6 +842,7 @@
               </div>
               <div class="pd-price">
                 <b id="pdPrice">14 990 ₽</b>
+                <span class="pd-old is-hidden" id="pdOld"></span>
                 <span id="pdPriceNote">один раз, навсегда</span>
               </div>
             </div>
@@ -850,6 +866,15 @@
               <div class="pay-head">
                 <span class="pay-label">Куда написать для оплаты</span>
                 <b id="paySummary">Оплата тарифа «666 лет — бесконечность» — 14 990 ₽</b>
+              </div>
+              <div class="promo-row">
+                <label class="pay-label" for="promoInput">Промокод</label>
+                <div class="promo-form">
+                  <input id="promoInput" type="text" placeholder="Введите промокод" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="promoMsg">
+                  <button class="btn btn-ghost btn-sm" id="promoApply" type="button">Применить</button>
+                  <button class="btn btn-ghost btn-sm is-hidden" id="promoRemove" type="button">Убрать</button>
+                </div>
+                <p class="promo-msg" id="promoMsg" aria-live="polite"></p>
               </div>
               <p class="pay-msg" id="payMsg">Привет! Хочу оплатить ключ Optiswagic Pro «666 лет — бесконечность» — 14 990 ₽. Мой ID устройства:</p>
               <div class="pay-actions">
@@ -1023,6 +1048,10 @@
           <button class="faq-q" id="faq-q5" type="button" aria-expanded="false" aria-controls="faq-a5">Как активировать Pro и что делать со сроком 666 лет?<span class="plus" aria-hidden="true">+</span></button>
           <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>Приложение показывает ID устройства вида SWAG-XXXX-XXXX; по нему выдают ключ, который вводится в окне «Активация». Ключ привязан к устройству, сохраняется в реестре Windows и проверяется при запуске. Ключ со сроком 666 лет считается бессрочным: в программе он отображается как «на 666 лет». Чтобы купить ключ, выберите тариф в разделе «Тарифы» и нажмите Telegram или Discord — сообщение с названием тарифа уже будет готово.</p></div></div>
         </div>
+        <div class="faq-item">
+          <button class="faq-q" id="faq-q6" type="button" aria-expanded="false" aria-controls="faq-a6">Есть ли промокоды и как понять, что покупатель его ввёл?<span class="plus" aria-hidden="true">+</span></button>
+          <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><div class="faq-a-inner"><p>Промокод вводится в карточке тарифа и даёт скидку на выбранный тариф: например, промокод «РИАНД» снижает цену на 5%. Если код верный, цена пересчитывается, появляется зелёная пометка «Промокод применён», а в готовом сообщении для оплаты появляется строка вроде «(промокод РИАНД, −5%)» — по ней продавец сразу видит, что промокод введён. Если такой строки в сообщении нет, значит покупатель писал без промокода.</p></div></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1078,21 +1107,27 @@
   /* ---------- бесплатная версия и платные тарифы (сроки 4–8 — из меню, 1–3 добавлены для полноты) ---------- */
   var FREE = {
     n: 0, free: true, dur: "навсегда", full: "Free — бесплатная версия",
-    price: "0 ₽", priceNote: "бесплатно, без карты",
+    price: "0 ₽", priceNum: 0, priceNote: "бесплатно, без карты",
     desc: "Бесплатная версия Optiswagic: системный монитор и датчики, первые 25 команд PowerShell из 1500+, очистка ОЗУ и базовые игровые твики, пинг и кэш DNS, а также инструменты «Устройства», «Автозапуск», «Диски» и «Логи». Работает без ключа и без ограничения по времени."
   };
 
   /* сроки 1–8 — как в генераторе ключей opti_gen */
   var PLANS = [
-    { n: 1, dur: "30 минут",     full: "30 минут",            price: "149 ₽",    priceNote: "разовый доступ",          desc: "Короткий ключ на 30 минут: быстро проверить возможности Pro перед покупкой ключа на больший срок." },
-    { n: 2, dur: "1 час",        full: "1 час",               price: "299 ₽",   priceNote: "разовый доступ",          desc: "Ключ на один час: хватит, чтобы прогнать пресеты, почистить систему и оценить результат." },
-    { n: 3, dur: "5 часов",      full: "5 часов",             price: "499 ₽",   priceNote: "разовый доступ",          desc: "Пять часов Optiswagic Pro: игровой вечер, турнир или разовая глубокая настройка ПК." },
-    { n: 4, dur: "10 дней",      full: "10 дней",             price: "699 ₽",   priceNote: "разовый доступ",          desc: "Десять дней с полным набором функций Optiswagic Pro." },
-    { n: 5, dur: "1 месяц",      full: "1 месяц (30 дней)",   price: "999 ₽",   priceNote: "за месяц",                desc: "Месяц Optiswagic Pro: самый популярный короткий срок для игр и работы." },
-    { n: 6, dur: "12 месяцев",   full: "12 месяцев (1 год)",  price: "4 990 ₽", priceNote: "≈ 416 ₽ в месяц",          desc: "Год Optiswagic Pro: выгоднее месячного ключа, хватит на все сезонные обновления и игры." },
-    { n: 7, dur: "24 месяца",    full: "24 месяца (2 года)",  price: "8 490 ₽", priceNote: "≈ 354 ₽ в месяц",          desc: "Два года Optiswagic Pro по лучшей цене за месяц." },
-    { n: 8, dur: "666 лет — ∞",  full: "666 лет — бесконечность", price: "14 990 ₽", priceNote: "один раз, навсегда",   desc: "Максимальный срок лицензии. 666 лет в меню — это бесконечность: Optiswagic Pro и все обновления остаются с вами навсегда.", eternal: true }
+    { n: 1, dur: "30 минут",     full: "30 минут",            price: "149 ₽",    priceNum: 149,   priceNote: "разовый доступ",          desc: "Короткий ключ на 30 минут: быстро проверить возможности Pro перед покупкой ключа на больший срок." },
+    { n: 2, dur: "1 час",        full: "1 час",               price: "299 ₽",   priceNum: 299,   priceNote: "разовый доступ",          desc: "Ключ на один час: хватит, чтобы прогнать пресеты, почистить систему и оценить результат." },
+    { n: 3, dur: "5 часов",      full: "5 часов",             price: "499 ₽",   priceNum: 499,   priceNote: "разовый доступ",          desc: "Пять часов Optiswagic Pro: игровой вечер, турнир или разовая глубокая настройка ПК." },
+    { n: 4, dur: "10 дней",      full: "10 дней",             price: "699 ₽",   priceNum: 699,   priceNote: "разовый доступ",          desc: "Десять дней с полным набором функций Optiswagic Pro." },
+    { n: 5, dur: "1 месяц",      full: "1 месяц (30 дней)",   price: "999 ₽",   priceNum: 999,   priceNote: "за месяц",                desc: "Месяц Optiswagic Pro: самый популярный короткий срок для игр и работы." },
+    { n: 6, dur: "12 месяцев",   full: "12 месяцев (1 год)",  price: "4 990 ₽", priceNum: 4990,  priceNote: "≈ 416 ₽ в месяц",          desc: "Год Optiswagic Pro: выгоднее месячного ключа, хватит на все сезонные обновления и игры." },
+    { n: 7, dur: "24 месяца",    full: "24 месяца (2 года)",  price: "8 490 ₽", priceNum: 8490,  priceNote: "≈ 354 ₽ в месяц",          desc: "Два года Optiswagic Pro по лучшей цене за месяц." },
+    { n: 8, dur: "666 лет — ∞",  full: "666 лет — бесконечность", price: "14 990 ₽", priceNum: 14990, priceNote: "один раз, навсегда",   desc: "Максимальный срок лицензии. 666 лет в меню — это бесконечность: Optiswagic Pro и все обновления остаются с вами навсегда.", eternal: true }
   ];
+
+  /* промокоды: скидка в процентах от цены тарифа */
+  var PROMOS = {
+    "РИАНД": { discount: 5 }
+  };
+  var PROMO_STORAGE_KEY = "optiswagic_promo";
 
   var PERKS_FREE = [
     "Системный монитор и датчики",
@@ -1113,10 +1148,32 @@
   ];
   var PERKS_ETERNAL = ["Всё из Optiswagic Pro", "Бессрочная лицензия — 666 лет = ∞", "Все будущие обновления", "Без продлений и списаний"];
 
-  var state = { plan: 8 };
+  var state = { plan: 8, promo: null, rendered: false };
 
   var $ = function (id) { return document.getElementById(id); };
   function getPlan(n) { return n === 0 ? FREE : PLANS[n - 1]; }
+
+  /* восстановление применённого промокода после перезагрузки */
+  try {
+    var savedPromo = localStorage.getItem(PROMO_STORAGE_KEY);
+    if (savedPromo && PROMOS[savedPromo]) state.promo = savedPromo;
+  } catch (e) {}
+
+  function normalizePromo(s) {
+    return (s || "").trim().toUpperCase().replace(/\s+/g, " ");
+  }
+  function formatRub(n) {
+    var s = (Math.round(n * 100) / 100).toFixed(2).replace(".", ",");
+    if (s.slice(-3) === ",00") s = s.slice(0, -3);
+    var parts = s.split(",");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return parts.join(",") + " ₽";
+  }
+  function getPrice(p) {
+    if (!state.promo || p.free) return { now: p.price, old: null };
+    var d = PROMOS[state.promo].discount;
+    return { now: formatRub(p.priceNum * (100 - d) / 100), old: p.price };
+  }
 
   var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -1173,8 +1230,11 @@
     detail.dataset.plan = String(p.n);
     $("pdLabel").textContent = p.free ? "Версия Free" : "Тариф " + p.n + " из 8";
     $("pdName").textContent = p.full;
-    $("pdPrice").textContent = p.price;
-    $("pdPriceNote").textContent = p.priceNote;
+    var pr = getPrice(p);
+    $("pdPrice").textContent = pr.now;
+    $("pdOld").textContent = pr.old || "";
+    $("pdOld").classList.toggle("is-hidden", !pr.old);
+    $("pdPriceNote").textContent = pr.old ? ("скидка " + PROMOS[state.promo].discount + "% по промокоду " + state.promo) : p.priceNote;
     $("pdDesc").textContent = p.desc;
     $("promptValue").textContent = String(p.n);
     $("pdNote").textContent = "";
@@ -1210,6 +1270,7 @@
           { t: "Все функции Optiswagic Pro", hot: false },
           { t: "Ключ привязан к ID устройства", hot: false }
         ];
+    if (state.promo && !p.free) chips.unshift({ t: "Промокод " + state.promo + ": −" + PROMOS[state.promo].discount + "%", hot: true });
     chips.forEach(function (c) {
       var s = document.createElement("span");
       s.className = "chip" + (c.hot ? " hot" : "");
@@ -1230,8 +1291,9 @@
       btn.classList.add("is-hidden");
       payBox.classList.remove("is-hidden");
       payBox.setAttribute("aria-hidden", "false");
-      var payMsg = "Привет! Хочу оплатить ключ Optiswagic Pro «" + p.full + "» — " + p.price + ". Мой ID устройства:";
-      $("paySummary").textContent = "Оплата тарифа «" + p.full + "» — " + p.price;
+      var promoNote = state.promo ? (" (промокод " + state.promo + ", −" + PROMOS[state.promo].discount + "%)") : "";
+      var payMsg = "Привет! Хочу оплатить ключ Optiswagic Pro «" + p.full + "» — " + pr.now + promoNote + ". Мой ID устройства:";
+      $("paySummary").textContent = "Оплата тарифа «" + p.full + "» — " + pr.now + (state.promo ? " · промокод " + state.promo : "");
       $("payMsg").textContent = payMsg;
       var tg = $("payTg");
       tg.href = "https://t.me/swag1c?text=" + encodeURIComponent(payMsg);
@@ -1247,6 +1309,8 @@
     document.querySelectorAll(".plan-card").forEach(function (el) {
       el.setAttribute("aria-pressed", el.dataset.plan === String(p.n) ? "true" : "false");
     });
+
+    syncPromoUI();
   }
 
   function selectPlan(n) {
@@ -1359,6 +1423,55 @@
       });
     });
   }
+
+  /* ---------- промокоды ---------- */
+  function setPromoMsg(text, kind) {
+    var msg = $("promoMsg");
+    if (!msg) return;
+    msg.textContent = text;
+    msg.className = "promo-msg" + (kind ? " " + kind : "");
+  }
+  function syncPromoUI() {
+    var input = $("promoInput"), remove = $("promoRemove"), msg = $("promoMsg");
+    if (!input || !remove) return;
+    if (state.promo) {
+      input.value = state.promo;
+      input.classList.add("is-ok");
+      remove.classList.remove("is-hidden");
+      setPromoMsg("Промокод " + state.promo + " применён: скидка " + PROMOS[state.promo].discount + "%.", "ok");
+    } else {
+      input.value = "";
+      input.classList.remove("is-ok");
+      remove.classList.add("is-hidden");
+      if (msg) setPromoMsg("", "");
+    }
+  }
+  function applyPromo() {
+    var input = $("promoInput");
+    var raw = input ? input.value : "";
+    var code = normalizePromo(raw);
+    if (!code) { setPromoMsg("Введите промокод.", "err"); return; }
+    if (!PROMOS[code]) { setPromoMsg("Промокод «" + raw.trim() + "» не найден.", "err"); return; }
+    state.promo = code;
+    try { localStorage.setItem(PROMO_STORAGE_KEY, code); } catch (e) {}
+    renderPlan();
+  }
+  function removePromo() {
+    state.promo = null;
+    try { localStorage.removeItem(PROMO_STORAGE_KEY); } catch (e) {}
+    renderPlan();
+    setPromoMsg("Промокод убран — цена без скидки.", "");
+  }
+  var promoApply = $("promoApply");
+  if (promoApply) promoApply.addEventListener("click", applyPromo);
+  var promoInput = $("promoInput");
+  if (promoInput) {
+    promoInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); applyPromo(); }
+    });
+  }
+  var promoRemove = $("promoRemove");
+  if (promoRemove) promoRemove.addEventListener("click", removePromo);
 
   /* ---------- FAQ: плавный аккордеон ---------- */
   document.querySelectorAll(".faq-item").forEach(function (item) {
