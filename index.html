@@ -1394,7 +1394,8 @@
     return parts.join(",") + " ₽";
   }
   function getPrice(p) {
-    if (!state.promo || p.free) return { now: p.price, old: null };
+    // промокод действует только для вошедших: без входа всегда полная цена
+    if (!state.promo || !state.user || p.free) return { now: p.price, old: null };
     var d = PROMOS[state.promo].discount;
     return { now: formatRub(p.priceNum * (100 - d) / 100), old: p.price };
   }
@@ -1494,7 +1495,7 @@
           { t: "Все функции Optiswagic Pro", hot: false },
           { t: "Ключ привязан к ID устройства", hot: false }
         ];
-    if (state.promo && !p.free) chips.unshift({ t: "Промокод " + state.promo + ": −" + PROMOS[state.promo].discount + "%", hot: true });
+    if (state.user && state.promo && !p.free) chips.unshift({ t: "Промокод " + state.promo + ": −" + PROMOS[state.promo].discount + "%", hot: true });
     chips.forEach(function (c) {
       var s = document.createElement("span");
       s.className = "chip" + (c.hot ? " hot" : "");
