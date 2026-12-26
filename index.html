@@ -306,6 +306,25 @@
   .chip.hot{background:var(--mustard-tint);border-color:rgba(52,211,153,.45);color:var(--mustard-deep)}
   .pd-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:relative}
   .pd-note{font-size:12.5px;color:var(--ink-faint)}
+  .is-hidden{display:none!important}
+
+  /* выбор мессенджера для оплаты выбранного тарифа */
+  .pay-box{
+    margin-top:8px;padding:16px 18px;border-radius:14px;position:relative;
+    background:var(--card-2);border:1px dashed var(--line-strong);
+  }
+  .plan-detail[data-plan="8"] .pay-box{background:var(--mustard-tint);border-color:rgba(52,211,153,.5)}
+  .pay-head{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+  .pay-label{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+  .pay-head b{font-size:15.5px;color:var(--ink);letter-spacing:-.01em;line-height:1.4}
+  .pay-msg{
+    margin:0 0 12px;padding:10px 12px;border-radius:10px;
+    font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--ink-soft);
+    background:rgba(255,255,255,.04);border:1px solid var(--line);
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .pay-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .pay-hint{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
   .eternity{
     display:none;align-items:center;gap:16px;margin:0 0 20px;padding:14px 18px;border-radius:14px;
     background:var(--mustard-tint);border:1px dashed rgba(52,211,153,.55);position:relative;
@@ -823,8 +842,21 @@
             <div class="pd-meta" id="pdMeta"></div>
 
             <div class="pd-actions">
-              <button class="btn btn-amber" id="pdBtn" type="button">Оформить «666 лет — ∞»</button>
+              <button class="btn btn-ghost is-hidden" id="pdBtn" type="button">Скачать бесплатно</button>
               <span class="pd-note" id="pdNote" aria-live="polite"></span>
+            </div>
+
+            <div class="pay-box" id="payBox" aria-hidden="false">
+              <div class="pay-head">
+                <span class="pay-label">Куда написать для оплаты</span>
+                <b id="paySummary">Оплата тарифа «666 лет — бесконечность» — 14 990 ₽</b>
+              </div>
+              <p class="pay-msg" id="payMsg">Привет! Хочу оплатить ключ Optiswagic Pro «666 лет — бесконечность» — 14 990 ₽. Мой ID устройства:</p>
+              <div class="pay-actions">
+                <a class="btn btn-primary" id="payTg" href="https://t.me/swag1c" target="_blank" rel="noopener" aria-label="Написать в Telegram @swag1c: 666 лет — бесконечность">Telegram @swag1c</a>
+                <a class="btn btn-ghost" id="payDc" href="https://discord.com/app" target="_blank" rel="noopener" aria-label="Написать в Discord Sw4g1c: 666 лет — бесконечность">Discord Sw4g1c</a>
+              </div>
+              <p class="pay-hint" id="payHint">Telegram откроет чат с готовым сообщением о тарифе. Discord скопирует сообщение в буфер обмена — вставьте его в чат с Sw4g1c (Ctrl+V).</p>
             </div>
           </div>
 
@@ -989,7 +1021,7 @@
         </div>
         <div class="faq-item">
           <button class="faq-q" id="faq-q5" type="button" aria-expanded="false" aria-controls="faq-a5">Как активировать Pro и что делать со сроком 666 лет?<span class="plus" aria-hidden="true">+</span></button>
-          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>Приложение показывает ID устройства вида SWAG-XXXX-XXXX; по нему выдают ключ, который вводится в окне «Активация». Ключ привязан к устройству, сохраняется в реестре Windows и проверяется при запуске. Ключ со сроком 666 лет считается бессрочным: в программе он отображается как «на 666 лет».</p></div></div>
+          <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-a-inner"><p>Приложение показывает ID устройства вида SWAG-XXXX-XXXX; по нему выдают ключ, который вводится в окне «Активация». Ключ привязан к устройству, сохраняется в реестре Windows и проверяется при запуске. Ключ со сроком 666 лет считается бессрочным: в программе он отображается как «на 666 лет». Чтобы купить ключ, выберите тариф в разделе «Тарифы» и нажмите Telegram или Discord — сообщение с названием тарифа уже будет готово.</p></div></div>
         </div>
       </div>
     </div>
@@ -1185,9 +1217,28 @@
       meta.appendChild(s);
     });
 
+    // оплата: для Free — кнопка запуска, для Pro — выбор мессенджера с готовым сообщением о тарифе
     var btn = $("pdBtn");
-    btn.textContent = p.free ? "Скачать бесплатно" : (p.eternal ? "Оформить «666 лет — ∞»" : "Оформить тариф «" + p.full + "»");
-    btn.className = "btn " + (p.free ? "btn-ghost" : (p.eternal ? "btn-amber" : "btn-primary"));
+    var payBox = $("payBox");
+    if (p.free) {
+      btn.textContent = "Скачать бесплатно";
+      btn.className = "btn btn-ghost";
+      btn.classList.remove("is-hidden");
+      payBox.classList.add("is-hidden");
+      payBox.setAttribute("aria-hidden", "true");
+    } else {
+      btn.classList.add("is-hidden");
+      payBox.classList.remove("is-hidden");
+      payBox.setAttribute("aria-hidden", "false");
+      var payMsg = "Привет! Хочу оплатить ключ Optiswagic Pro «" + p.full + "» — " + p.price + ". Мой ID устройства:";
+      $("paySummary").textContent = "Оплата тарифа «" + p.full + "» — " + p.price;
+      $("payMsg").textContent = payMsg;
+      var tg = $("payTg");
+      tg.href = "https://t.me/swag1c?text=" + encodeURIComponent(payMsg);
+      tg.setAttribute("aria-label", "Написать в Telegram @swag1c: " + p.full);
+      $("payDc").setAttribute("aria-label", "Написать в Discord Sw4g1c: " + p.full);
+      $("payHint").textContent = "Telegram откроет чат с готовым сообщением о тарифе. Discord скопирует сообщение в буфер обмена — вставьте его в чат с Sw4g1c (Ctrl+V).";
+    }
 
     // переключаем активные состояния в консоли и сетке
     document.querySelectorAll(".console-row").forEach(function (el) {
@@ -1260,16 +1311,44 @@
   /* ---------- финальное оформление ---------- */
   var pdBtn = $("pdBtn");
   pdBtn.addEventListener("click", function () {
-    var p = getPlan(state.plan);
     var note = $("pdNote");
-    if (p.free) {
-      note.textContent = "Free работает без ключа: запустите pc_optimizer.exe — версия уже активна.";
-      note.style.color = "#8bbdff";
-    } else {
-      note.textContent = "Ключ Pro «" + (p.eternal ? "666 лет — ∞" : p.full) + "»: напишите в Telegram @swag1c или Discord Sw4g1c и укажите ID устройства из приложения.";
-      note.style.color = p.eternal ? "#5fe3b4" : "#6fd0fb";
-    }
+    note.textContent = "Free работает без ключа: запустите pc_optimizer.exe — версия уже активна.";
+    note.style.color = "#8bbdff";
   });
+
+  /* ---------- оплата: Discord копирует сообщение о тарифе в буфер ---------- */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  var payDc = $("payDc");
+  if (payDc) {
+    payDc.addEventListener("click", function () {
+      var msg = $("payMsg").textContent;
+      copyToClipboard(msg).then(function (ok) {
+        $("payHint").textContent = ok
+          ? "Сообщение о тарифе скопировано — вставьте его в чат с Sw4g1c (Ctrl+V)."
+          : "Не удалось скопировать автоматически — выделите текст сообщения выше и нажмите Ctrl+C.";
+      });
+    });
+  }
 
   /* ---------- FAQ: плавный аккордеон ---------- */
   document.querySelectorAll(".faq-item").forEach(function (item) {
