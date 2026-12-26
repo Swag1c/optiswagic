@@ -703,7 +703,7 @@
         <p class="lead">Optiswagic — оптимизатор для Windows: <b>1500+ команд PowerShell, 8 пресетов в один клик, игровой буст, очистка UWP, сеть, драйверы и каталог из 1500+ программ.</b> Бесплатная версия Free работает без ключа, ключ Pro открывает все возможности.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#plans">Выбрать тариф</a>
-          <button class="btn btn-ghost" id="freeHeroBtn" type="button">Скачать бесплатно</button>
+          <a class="btn btn-ghost" id="freeHeroBtn" href="https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.0/pc_optimizer.exe" rel="noopener">Скачать бесплатно</a>
         </div>
         <div class="hero-stats">
           <div class="hstat"><strong>1500+</strong><span>команд PowerShell</span></div>
@@ -1036,7 +1036,7 @@
           <p>Начните с бесплатной версии Free или выберите Pro — от 30 минут до 666 лет. Тариф «666 лет» действует бессрочно.</p>
         </div>
         <div class="cta-actions">
-          <button class="btn btn-ghost" type="button" data-pick="0">Скачать бесплатно</button>
+          <a class="btn btn-ghost" href="https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.0/pc_optimizer.exe" rel="noopener">Скачать бесплатно</a>
           <a class="btn btn-amber" href="#plans">Выбрать тариф «666 лет — ∞»</a>
         </div>
       </div>
@@ -1273,9 +1273,6 @@
   var freeCard = document.querySelector(".free-card");
   if (freeCard) freeCard.addEventListener("click", function () { pickAndShow(0); });
 
-  var freeHeroBtn = $("freeHeroBtn");
-  if (freeHeroBtn) freeHeroBtn.addEventListener("click", function () { pickAndShow(0); });
-
   document.querySelectorAll("[data-pick]").forEach(function (el) {
     el.addEventListener("click", function () { pickAndShow(parseInt(el.dataset.pick, 10)); });
   });
@@ -1308,12 +1305,25 @@
     revealEls.forEach(function (el) { el.classList.add("visible"); });
   }
 
+  /* ---------- скачивание бесплатной версии ---------- */
+  var DOWNLOAD_URL = "https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.0/pc_optimizer.exe";
+  function startDownload() {
+    var a = document.createElement("a");
+    a.href = DOWNLOAD_URL;
+    a.download = "pc_optimizer.exe";
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
   /* ---------- финальное оформление ---------- */
   var pdBtn = $("pdBtn");
   pdBtn.addEventListener("click", function () {
+    startDownload();
     var note = $("pdNote");
-    note.textContent = "Free работает без ключа: запустите pc_optimizer.exe — версия уже активна.";
-    note.style.color = "#8bbdff";
+    note.innerHTML = 'Загрузка pc_optimizer.exe началась. Если браузер её заблокировал, <a href="' + DOWNLOAD_URL + '" rel="noopener" style="color:#8bbdff;text-decoration:underline;text-underline-offset:3px">скачайте файл напрямую</a>.';
   });
 
   /* ---------- оплата: Discord копирует сообщение о тарифе в буфер ---------- */
