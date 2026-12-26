@@ -36,7 +36,13 @@
     --shadow-paper:0 2px 0 rgba(0,0,0,.45),0 24px 44px -26px rgba(0,0,0,.85);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#33475a #0b0f14}
+  /* тёмные тонкие полосы прокрутки: в Windows браузер по умолчанию рисует белые */
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#2c3b4a;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:#425c72;background-clip:padding-box}
+  ::-webkit-scrollbar-corner{background:transparent}
   body{
     margin:0;
     background:var(--bg);
@@ -522,7 +528,8 @@
   .auth-modal.is-hidden{display:none}
   .auth-backdrop{position:absolute;inset:0;background:rgba(4,7,12,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .25s ease both}
   .auth-card{
-    position:relative;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;
+    position:relative;width:min(440px,100%);max-height:calc(100vh - 40px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:rgba(56,189,248,.45) transparent;
     padding:28px 28px 24px;border-radius:22px;color:var(--ink);
     background:linear-gradient(165deg,#1a2029 0%,#10141a 60%,#0c1015 100%);
     border:1px solid var(--line-strong);
@@ -530,7 +537,7 @@
     animation:authIn .32s cubic-bezier(.2,.8,.2,1) both;
   }
   .auth-card::before{
-    content:"";position:absolute;inset:-1px;border-radius:23px;padding:1px;pointer-events:none;
+    content:"";position:absolute;inset:0;border-radius:21px;padding:1px;pointer-events:none;
     background:linear-gradient(140deg,rgba(56,189,248,.55),transparent 35%,transparent 65%,rgba(52,211,153,.5));
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
   }
@@ -1320,10 +1327,15 @@
   };
   var PROMO_STORAGE_KEY = "optiswagic_promo";
 
-  /* отправка кода подтверждения: по умолчанию демо-режим (письмо показывается на сайте),
-     для реальной отправки на Gmail укажите provider: "emailjs" и три ключа из личного кабинета EmailJS */
+  /* отправка кода подтверждения.
+     "server" — почтовый сервер из папки optiswagic-server (реальные письма на Gmail):
+                укажите в serverUrl его адрес, например "https://api.optiswagic.ru".
+                Если serverUrl пуст, сайт ищет сервер на том же адресе, где открыт (localhost).
+     "demo"   — письмо показывается прямо на сайте, ничего отправлять не нужно.
+     "emailjs" — сторонний сервис EmailJS (три ключа из личного кабинета). */
   var EMAIL_CONFIG = {
-    provider: "demo",
+    provider: "server",
+    serverUrl: "",
     emailjs: {
       publicKey: "",
       serviceId: "",
@@ -1719,6 +1731,36 @@
     var c = EMAIL_CONFIG.emailjs || {};
     return EMAIL_CONFIG.provider === "emailjs" && !!c.publicKey && !!c.serviceId && !!c.templateId;
   }
+  function serverBase() {
+    var base = (EMAIL_CONFIG.serverUrl || "").replace(/\/+$/, "");
+    if (base) return base;
+    // без адреса сервера ищем его на том же домене, но только когда сайт открыт по http(s) на localhost
+    if (location.protocol !== "http:" && location.protocol !== "https:") return null;
+    var h = location.hostname;
+    return (h === "localhost" || h === "127.0.0.1") ? "" : null;
+  }
+  function usingServer() {
+    return EMAIL_CONFIG.provider === "server" && serverBase() !== null;
+  }
+  function usesRealMail() { return usingServer() || usingEmailJs(); }
+  function serverPost(path, payload) {
+    var base = serverBase() || "";
+    return fetch(base + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok || !data || data.ok === false) {
+          var msg = (data && data.error) || (r.status === 404 ? "Сервер отправки кодов недоступен (404)." : "Сервер ответил ошибкой (" + r.status + ").");
+          throw new Error(msg);
+        }
+        return data;
+      });
+    }, function () {
+      throw new Error("Нет связи с сервером отправки кодов. Попробуйте позже.");
+    });
+  }
   function setStep(step) {
     [["authStepEmail", "email"], ["authStepCode", "code"], ["authStepDone", "done"]].forEach(function (pair) {
       var el = $(pair[0]);
@@ -1779,7 +1821,7 @@
     return (name.length <= 2 ? name : name.slice(0, 2) + "***") + "@" + (parts[1] || "");
   }
   function sendCodeEmail(email, code) {
-    // Promise<boolean>: true — письмо реально отправлено через EmailJS, false — демо-режим или ошибка
+    // EmailJS: Promise<boolean>, true — письмо реально отправлено. Сервер и демо-режим обрабатываются в requestCode.
     var c = EMAIL_CONFIG.emailjs || {};
     if (!usingEmailJs()) return Promise.resolve(false);
     return fetch("https://api.emailjs.com/api/v1.0/email/send", {
@@ -1799,12 +1841,12 @@
     setAuthError("authCodeError", "");
     clearDigits();
     var letter = $("authLetter");
-    if (usingEmailJs()) {
+    if (usesRealMail()) {
       letter.classList.add("is-hidden");
       letter.setAttribute("aria-hidden", "true");
     } else {
       $("authLetterCode").textContent = auth.code;
-      $("authLetterNote").textContent = "Демо-режим: на статическом сайте нет почтового сервера, поэтому письмо показано здесь. Чтобы код приходил на " + maskEmail(auth.email) + ", подключите EmailJS в настройках сайта.";
+      $("authLetterNote").textContent = "Демо-режим: почтовый сервер не подключён, поэтому письмо показано здесь. Чтобы код приходил на " + maskEmail(auth.email) + ", укажите адрес сервера в EMAIL_CONFIG.serverUrl.";
       letter.classList.remove("is-hidden");
       letter.setAttribute("aria-hidden", "false");
     }
@@ -1819,10 +1861,21 @@
     if (auth.mode === "register" && users.indexOf(email) !== -1) { setAuthError("authError", "Эта почта уже зарегистрирована — перейдите во вкладку «Вход»."); return; }
     if (auth.mode === "login" && users.indexOf(email) === -1) { setAuthError("authError", "Аккаунт с такой почтой не найден — зарегистрируйтесь."); return; }
     auth.email = email;
-    auth.code = generateCode();
-    auth.expires = Date.now() + CODE_TTL_MS;
     var btn = $("authSendCode");
     btn.disabled = true;
+    if (usingServer()) {
+      serverPost("/api/send-code", { email: email }).then(function () {
+        btn.disabled = false;
+        auth.expires = Date.now() + CODE_TTL_MS;
+        showCodeStep();
+      }, function (err) {
+        btn.disabled = false;
+        setAuthError("authError", (err && err.message) || "Не удалось отправить письмо. Попробуйте ещё раз.");
+      });
+      return;
+    }
+    auth.code = generateCode();
+    auth.expires = Date.now() + CODE_TTL_MS;
     sendCodeEmail(email, auth.code).then(function (sent) {
       btn.disabled = false;
       if (usingEmailJs() && !sent) {
@@ -1832,19 +1885,13 @@
       showCodeStep();
     });
   }
-  function confirmCode() {
-    var val = digitsValue();
-    setAuthError("authCodeError", "");
-    if (val.length < 6) { setAuthError("authCodeError", "Введите все 6 цифр кода."); return; }
-    if (Date.now() > auth.expires) { setAuthError("authCodeError", "Код устарел — нажмите «Отправить ещё раз»."); return; }
-    if (val !== auth.code) {
-      setAuthError("authCodeError", "Неверный код. Проверьте цифры из письма.");
-      var box = $("authCode");
-      box.classList.remove("shake");
-      void box.offsetWidth;
-      box.classList.add("shake");
-      return;
-    }
+  function shakeCodeBox() {
+    var box = $("authCode");
+    box.classList.remove("shake");
+    void box.offsetWidth;
+    box.classList.add("shake");
+  }
+  function finishAuth() {
     var users = loadUsers();
     var isNew = users.indexOf(auth.email) === -1;
     if (isNew) { users.push(auth.email); saveUsers(users); }
@@ -1855,6 +1902,31 @@
     setStep("done");
     updateAuthUI();
     renderPlan();
+  }
+  function confirmCode() {
+    var val = digitsValue();
+    setAuthError("authCodeError", "");
+    if (val.length < 6) { setAuthError("authCodeError", "Введите все 6 цифр кода."); return; }
+    if (usingServer()) {
+      var btn = $("authVerify");
+      btn.disabled = true;
+      serverPost("/api/verify-code", { email: auth.email, code: val }).then(function () {
+        btn.disabled = false;
+        finishAuth();
+      }, function (err) {
+        btn.disabled = false;
+        setAuthError("authCodeError", (err && err.message) || "Неверный код. Проверьте цифры из письма.");
+        shakeCodeBox();
+      });
+      return;
+    }
+    if (Date.now() > auth.expires) { setAuthError("authCodeError", "Код устарел — нажмите «Отправить ещё раз»."); return; }
+    if (val !== auth.code) {
+      setAuthError("authCodeError", "Неверный код. Проверьте цифры из письма.");
+      shakeCodeBox();
+      return;
+    }
+    finishAuth();
   }
   function logout() {
     state.user = null;
@@ -1887,9 +1959,17 @@
     $("authVerify").addEventListener("click", confirmCode);
     $("authBack").addEventListener("click", function () { setStep("email"); setAuthError("authError", ""); setTimeout(function () { $("authEmail").focus(); }, 40); });
     $("authResend").addEventListener("click", function () {
+      setAuthError("authCodeError", "");
+      if (usingServer()) {
+        serverPost("/api/send-code", { email: auth.email }).then(function () {
+          setAuthError("authCodeError", "Новый код отправлен на почту.");
+        }, function (err) {
+          setAuthError("authCodeError", (err && err.message) || "Не удалось отправить письмо.");
+        });
+        return;
+      }
       auth.code = generateCode();
       auth.expires = Date.now() + CODE_TTL_MS;
-      setAuthError("authCodeError", "");
       sendCodeEmail(auth.email, auth.code).then(function (sent) {
         if (usingEmailJs()) {
           setAuthError("authCodeError", sent ? "Новый код отправлен на почту." : "Не удалось отправить письмо.");
