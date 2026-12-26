@@ -545,10 +545,12 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
   }
   .auth-close{
-    position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;
+    position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;padding:0;
+    display:grid;place-items:center;
     background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink-soft);
-    font-size:20px;line-height:1;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease;
+    cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease;
   }
+  .auth-close svg{display:block;width:13px;height:13px;pointer-events:none}
   .auth-close:hover{background:var(--card-3);color:var(--ink);transform:rotate(90deg)}
   .auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-family:var(--serif);font-weight:700;font-size:17px}
   .auth-brand b{color:var(--sage-deep);font-weight:700}
@@ -1225,7 +1227,7 @@
 <div class="auth-modal is-hidden" id="authModal" aria-hidden="true">
   <div class="auth-backdrop" id="authBackdrop"></div>
   <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <button class="auth-close" id="authClose" type="button" aria-label="Закрыть окно входа">×</button>
+    <button class="auth-close" id="authClose" type="button" aria-label="Закрыть окно входа"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <div class="auth-brand">
       <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#06131c"/></svg></span>
       <span class="auth-brand-name">Opti<b>Swagic</b></span>
