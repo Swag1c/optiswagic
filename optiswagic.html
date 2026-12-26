@@ -502,6 +502,115 @@
   .foot-links a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--mustard);text-underline-offset:4px}
   .foot-note{width:100%;font-size:12px;color:var(--ink-faint);margin:0}
 
+  /* ---------- вход и регистрация ---------- */
+  .auth-btn{padding:9px 14px;font-size:13.5px}
+  .user-chip{
+    max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:var(--mono);font-size:12px;color:var(--sage-deep);
+    padding:5px 10px;border-radius:999px;border:1px solid rgba(56,189,248,.35);background:var(--sage-tint);
+  }
+  .auth-gate{
+    margin-top:8px;padding:18px 20px;border-radius:14px;position:relative;
+    background:var(--card-2);border:1px dashed var(--line-strong);
+  }
+  .plan-detail[data-plan="8"] .auth-gate{background:var(--mustard-tint);border-color:rgba(52,211,153,.5)}
+  .auth-gate-title{display:block;margin:4px 0 2px;font-size:16px;color:var(--ink);letter-spacing:-.01em}
+  .auth-gate-text{margin:0 0 12px;font-size:13px;color:var(--ink-soft);line-height:1.5}
+  .pay-user{display:block;margin-top:4px;font-family:var(--mono);font-size:12px;color:var(--sage-deep)}
+
+  .auth-modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}
+  .auth-modal.is-hidden{display:none}
+  .auth-backdrop{position:absolute;inset:0;background:rgba(4,7,12,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .25s ease both}
+  .auth-card{
+    position:relative;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;
+    padding:28px 28px 24px;border-radius:22px;color:var(--ink);
+    background:linear-gradient(165deg,#1a2029 0%,#10141a 60%,#0c1015 100%);
+    border:1px solid var(--line-strong);
+    box-shadow:0 0 0 1px rgba(56,189,248,.12),0 40px 90px -30px rgba(0,0,0,.9),0 0 80px -30px rgba(56,189,248,.35);
+    animation:authIn .32s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .auth-card::before{
+    content:"";position:absolute;inset:-1px;border-radius:23px;padding:1px;pointer-events:none;
+    background:linear-gradient(140deg,rgba(56,189,248,.55),transparent 35%,transparent 65%,rgba(52,211,153,.5));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  }
+  .auth-close{
+    position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink-soft);
+    font-size:20px;line-height:1;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease;
+  }
+  .auth-close:hover{background:var(--card-3);color:var(--ink);transform:rotate(90deg)}
+  .auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-family:var(--serif);font-weight:700;font-size:17px}
+  .auth-brand b{color:var(--sage-deep);font-weight:700}
+  .auth-brand .logo-mark{width:30px;height:30px;border-radius:10px 12px 9px 12px}
+  .auth-step h2{margin:0 0 6px;font-family:var(--serif);font-size:23px;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
+  .auth-sub{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
+  .auth-sub b{color:var(--sage-deep);font-weight:600}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:14px}
+  .auth-tab{padding:8px 10px;border-radius:9px;border:0;background:transparent;color:var(--ink-soft);font-size:13.5px;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease}
+  .auth-tab:hover{color:var(--ink)}
+  .auth-tab.is-active{background:var(--sage-tint);color:var(--sage-deep);box-shadow:inset 0 0 0 1px rgba(56,189,248,.35)}
+  .auth-label{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+  .auth-field{
+    display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:13px;
+    border:1px solid var(--line-strong);background:rgba(255,255,255,.04);
+    transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  .auth-field:focus-within{border-color:var(--sage);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+  .auth-field input{flex:1;min-width:0;padding:12px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;outline:none}
+  .auth-field input::placeholder{color:var(--ink-faint)}
+  .g-icon{
+    width:26px;height:26px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;
+    font-family:Arial,"Segoe UI",sans-serif;font-weight:700;font-size:15px;color:#4285F4;
+  }
+  .auth-error{margin:8px 0 0;min-height:18px;font-size:12.5px;line-height:1.4;color:#f29b86}
+  .auth-submit{width:100%;margin-top:16px}
+  .auth-fine{margin:12px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-faint)}
+  .auth-fine a{color:var(--sage-deep);text-decoration:underline;text-underline-offset:3px}
+  .auth-code{display:flex;gap:8px;justify-content:space-between}
+  .auth-digit{
+    flex:1;min-width:0;height:56px;text-align:center;border-radius:12px;
+    border:1px solid var(--line-strong);background:rgba(255,255,255,.04);
+    color:var(--ink);font-family:var(--mono);font-size:24px;font-weight:700;
+    transition:border-color .2s ease,box-shadow .2s ease,transform .15s ease,background .2s ease;
+  }
+  .auth-digit:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(56,189,248,.18);transform:translateY(-2px)}
+  .auth-digit.filled{background:var(--sage-tint);border-color:rgba(56,189,248,.45)}
+  .auth-code.shake{animation:shake .35s ease}
+  .auth-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .auth-link{border:0;background:none;padding:0;font-size:12.5px;color:var(--ink-soft);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;transition:color .2s ease}
+  .auth-link:hover{color:var(--sage-deep)}
+  .auth-letter{
+    margin-top:16px;padding:14px 16px;border-radius:14px;
+    background:linear-gradient(160deg,rgba(56,189,248,.12),rgba(52,211,153,.08) 70%,rgba(255,255,255,.02));
+    border:1px solid rgba(56,189,248,.3);position:relative;overflow:hidden;
+  }
+  .auth-letter .letter-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .letter-avatar{width:30px;height:30px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:#06131c;font-size:14px;flex:none}
+  .letter-top b{display:block;font-size:13.5px;color:var(--ink);line-height:1.2}
+  .letter-top div span{font-size:11px;color:var(--ink-faint)}
+  .letter-time{margin-left:auto;font-size:11px;color:var(--ink-faint);font-family:var(--mono)}
+  .letter-subject{font-weight:600;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+  .letter-text{margin:0 0 6px;font-size:12.5px;color:var(--ink-soft)}
+  .letter-code{
+    display:inline-block;font-family:var(--mono);font-size:30px;letter-spacing:.18em;font-weight:700;
+    color:var(--sage-deep);padding:2px 0 4px;
+  }
+  .letter-btn{margin-left:10px;vertical-align:middle}
+  .letter-note{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink-faint)}
+  .auth-ok{
+    width:56px;height:56px;border-radius:50%;margin:2px auto 12px;display:grid;place-items:center;
+    font-size:26px;font-weight:700;color:#06131c;background:linear-gradient(140deg,#6fd0fb,#34d399);
+    box-shadow:0 0 0 6px rgba(52,211,153,.14);animation:okPop .45s cubic-bezier(.2,.8,.2,1) both;
+  }
+  #authStepDone{text-align:center}
+  #authStepDone .auth-sub{margin-bottom:4px}
+
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes authIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes okPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
   /* ---------- уведомление о cookie ---------- */
   .cookie-banner{
     position:fixed;left:0;right:0;bottom:0;z-index:80;padding:14px 0 16px;
@@ -662,6 +771,10 @@
     .hero-stats{gap:22px}
     .plan-detail{padding:24px 20px 22px}
     .cookie-inner{gap:12px}
+    .user-chip{display:none}
+    .auth-card{padding:24px 18px 20px}
+    .auth-digit{height:50px;font-size:21px}
+    .auth-btn{padding:8px 11px;font-size:13px;margin-left:auto}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
@@ -696,6 +809,8 @@
       <a href="#faq">Вопросы</a>
       <a href="#start">Начать</a>
     </nav>
+    <span class="user-chip is-hidden" id="userEmail"></span>
+    <button class="btn btn-ghost btn-sm auth-btn" id="authBtn" type="button">Войти</button>
     <a class="btn btn-primary site-cta" href="#plans">Выбрать тариф</a>
     <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -863,10 +978,11 @@
               <span class="pd-note" id="pdNote" aria-live="polite"></span>
             </div>
 
-            <div class="pay-box" id="payBox" aria-hidden="false">
+            <div class="pay-box is-hidden" id="payBox" aria-hidden="true">
               <div class="pay-head">
                 <span class="pay-label">Куда написать для оплаты</span>
                 <b id="paySummary">Оплата тарифа «666 лет — бесконечность» — 14 990 ₽</b>
+                <span class="pay-user is-hidden" id="payUser"></span>
               </div>
               <div class="promo-row">
                 <label class="pay-label" for="promoInput">Промокод</label>
@@ -883,6 +999,13 @@
                 <a class="btn btn-ghost" id="payDc" href="https://discord.com/app" target="_blank" rel="noopener" aria-label="Написать в Discord Sw4g1c: 666 лет — бесконечность">Discord Sw4g1c</a>
               </div>
               <p class="pay-hint" id="payHint">Telegram откроет чат с готовым сообщением о тарифе. Discord скопирует сообщение в буфер обмена — вставьте его в чат с Sw4g1c (Ctrl+V).</p>
+            </div>
+
+            <div class="auth-gate" id="authGate" aria-hidden="false">
+              <span class="pay-label">Оформление заказа</span>
+              <b class="auth-gate-title">Чтобы купить тариф, войдите или зарегистрируйтесь</b>
+              <p class="auth-gate-text">Понадобится почта Google — на неё придёт код подтверждения из 6 цифр.</p>
+              <button class="btn btn-primary" id="authGateBtn" type="button">Войти или зарегистрироваться</button>
             </div>
           </div>
 
@@ -1094,6 +1217,73 @@
   </div>
 </footer>
 
+<!-- ОКНО ВХОДА И РЕГИСТРАЦИИ -->
+<div class="auth-modal is-hidden" id="authModal" aria-hidden="true">
+  <div class="auth-backdrop" id="authBackdrop"></div>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="auth-close" id="authClose" type="button" aria-label="Закрыть окно входа">×</button>
+    <div class="auth-brand">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#06131c"/></svg></span>
+      <span class="auth-brand-name">Opti<b>Swagic</b></span>
+    </div>
+
+    <div class="auth-step" id="authStepEmail" aria-hidden="false">
+      <h2 id="authTitle">Вход и регистрация</h2>
+      <p class="auth-sub">Войдите по почте Google — на неё придёт код подтверждения из 6 цифр.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Режим">
+        <button class="auth-tab is-active" id="authTabRegister" type="button" role="tab" aria-selected="true">Регистрация</button>
+        <button class="auth-tab" id="authTabLogin" type="button" role="tab" aria-selected="false">Вход</button>
+      </div>
+      <label class="auth-label" for="authEmail">Почта Google</label>
+      <div class="auth-field">
+        <span class="g-icon" aria-hidden="true">G</span>
+        <input id="authEmail" type="email" inputmode="email" placeholder="you@gmail.com" autocomplete="email" spellcheck="false" maxlength="64" aria-describedby="authError">
+      </div>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <button class="btn btn-primary auth-submit" id="authSendCode" type="button">Получить код</button>
+      <p class="auth-fine">Продолжая, вы соглашаетесь с <a href="privacy.html">политикой конфиденциальности</a>.</p>
+    </div>
+
+    <div class="auth-step is-hidden" id="authStepCode" aria-hidden="true">
+      <h2>Введите код из письма</h2>
+      <p class="auth-sub">Код отправлен на <b id="authCodeEmail">you@gmail.com</b></p>
+      <div class="auth-code" id="authCode" role="group" aria-label="Код подтверждения из 6 цифр">
+        <input class="auth-digit" id="authD1" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Цифра 1">
+        <input class="auth-digit" id="authD2" type="text" inputmode="numeric" maxlength="1" aria-label="Цифра 2">
+        <input class="auth-digit" id="authD3" type="text" inputmode="numeric" maxlength="1" aria-label="Цифра 3">
+        <input class="auth-digit" id="authD4" type="text" inputmode="numeric" maxlength="1" aria-label="Цифра 4">
+        <input class="auth-digit" id="authD5" type="text" inputmode="numeric" maxlength="1" aria-label="Цифра 5">
+        <input class="auth-digit" id="authD6" type="text" inputmode="numeric" maxlength="1" aria-label="Цифра 6">
+      </div>
+      <p class="auth-error" id="authCodeError" role="alert"></p>
+      <button class="btn btn-primary auth-submit" id="authVerify" type="button">Подтвердить</button>
+      <div class="auth-row">
+        <button class="auth-link" id="authBack" type="button">← Изменить почту</button>
+        <button class="auth-link" id="authResend" type="button">Отправить ещё раз</button>
+      </div>
+      <div class="auth-letter is-hidden" id="authLetter" aria-hidden="true">
+        <div class="letter-top">
+          <span class="letter-avatar" aria-hidden="true">⚡</span>
+          <div><b>Optiswagic</b><span>письмо с кодом</span></div>
+          <span class="letter-time">сейчас</span>
+        </div>
+        <div class="letter-subject">Код подтверждения</div>
+        <p class="letter-text">Здравствуйте! Ваш код для входа:</p>
+        <b class="letter-code" id="authLetterCode">000000</b>
+        <button class="btn btn-ghost btn-sm letter-btn" id="authUseCode" type="button">Вставить код из письма</button>
+        <p class="letter-note" id="authLetterNote"></p>
+      </div>
+    </div>
+
+    <div class="auth-step is-hidden" id="authStepDone" aria-hidden="true">
+      <div class="auth-ok" aria-hidden="true">✓</div>
+      <h2 id="authDoneTitle">Готово!</h2>
+      <p class="auth-sub" id="authDoneText"></p>
+      <button class="btn btn-primary auth-submit" id="authDoneBtn" type="button">Продолжить</button>
+    </div>
+  </div>
+</div>
+
 <aside class="cookie-banner" id="cookieBanner" aria-label="Уведомление о файлах cookie" aria-hidden="false">
   <div class="wrap cookie-inner">
     <p><b>Мы используем файлы cookie.</b> Только необходимый — он запоминает, что вы уже видели это уведомление. Подробнее — в <a href="privacy.html">политике конфиденциальности</a>.</p>
@@ -1130,6 +1320,20 @@
   };
   var PROMO_STORAGE_KEY = "optiswagic_promo";
 
+  /* отправка кода подтверждения: по умолчанию демо-режим (письмо показывается на сайте),
+     для реальной отправки на Gmail укажите provider: "emailjs" и три ключа из личного кабинета EmailJS */
+  var EMAIL_CONFIG = {
+    provider: "demo",
+    emailjs: {
+      publicKey: "",
+      serviceId: "",
+      templateId: ""
+    }
+  };
+  var USERS_KEY = "optiswagic_users";
+  var SESSION_KEY = "optiswagic_user";
+  var CODE_TTL_MS = 10 * 60 * 1000;
+
   var PERKS_FREE = [
     "Системный монитор и датчики",
     "25 команд PowerShell из 1500+",
@@ -1149,16 +1353,32 @@
   ];
   var PERKS_ETERNAL = ["Всё из Optiswagic Pro", "Бессрочная лицензия — 666 лет = ∞", "Все будущие обновления", "Без продлений и списаний"];
 
-  var state = { plan: 8, promo: null, rendered: false };
+  var state = { plan: 8, promo: null, rendered: false, user: null };
 
   var $ = function (id) { return document.getElementById(id); };
   function getPlan(n) { return n === 0 ? FREE : PLANS[n - 1]; }
 
-  /* восстановление применённого промокода после перезагрузки */
+  /* восстановление промокода и сессии после перезагрузки */
   try {
     var savedPromo = localStorage.getItem(PROMO_STORAGE_KEY);
     if (savedPromo && PROMOS[savedPromo]) state.promo = savedPromo;
+    var savedUser = localStorage.getItem(SESSION_KEY);
+    var savedUsers = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    if (savedUser && savedUsers.indexOf(savedUser) !== -1) state.user = savedUser;
   } catch (e) {}
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function saveUsers(list) {
+    try { localStorage.setItem(USERS_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function saveSession(email) {
+    try { if (email) localStorage.setItem(SESSION_KEY, email); else localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  function isGmailAddress(email) {
+    return /^[a-z0-9](?:[a-z0-9._%+-]{0,62})@(gmail\.com|googlemail\.com)$/i.test(email);
+  }
 
   function normalizePromo(s) {
     return (s || "").trim().toUpperCase().replace(/\s+/g, " ");
@@ -1279,28 +1499,45 @@
       meta.appendChild(s);
     });
 
-    // оплата: для Free — кнопка запуска, для Pro — выбор мессенджера с готовым сообщением о тарифе
+    // оплата: Free — кнопка скачивания; Pro — только для вошедших, иначе приглашение войти
     var btn = $("pdBtn");
     var payBox = $("payBox");
+    var gate = $("authGate");
+    var payUser = $("payUser");
     if (p.free) {
       btn.textContent = "Скачать бесплатно";
       btn.className = "btn btn-ghost";
       btn.classList.remove("is-hidden");
       payBox.classList.add("is-hidden");
       payBox.setAttribute("aria-hidden", "true");
+      gate.classList.add("is-hidden");
+      gate.setAttribute("aria-hidden", "true");
     } else {
       btn.classList.add("is-hidden");
-      payBox.classList.remove("is-hidden");
-      payBox.setAttribute("aria-hidden", "false");
-      var promoNote = state.promo ? (" (промокод " + state.promo + ", −" + PROMOS[state.promo].discount + "%)") : "";
-      var payMsg = "Привет! Хочу оплатить ключ Optiswagic Pro «" + p.full + "» — " + pr.now + promoNote + ". Мой ID устройства:";
-      $("paySummary").textContent = "Оплата тарифа «" + p.full + "» — " + pr.now + (state.promo ? " · промокод " + state.promo : "");
-      $("payMsg").textContent = payMsg;
-      var tg = $("payTg");
-      tg.href = "https://t.me/swag1c?text=" + encodeURIComponent(payMsg);
-      tg.setAttribute("aria-label", "Написать в Telegram @swag1c: " + p.full);
-      $("payDc").setAttribute("aria-label", "Написать в Discord Sw4g1c: " + p.full);
-      $("payHint").textContent = "Telegram откроет чат с готовым сообщением о тарифе. Discord скопирует сообщение в буфер обмена — вставьте его в чат с Sw4g1c (Ctrl+V).";
+      if (!state.user) {
+        gate.classList.remove("is-hidden");
+        gate.setAttribute("aria-hidden", "false");
+        payBox.classList.add("is-hidden");
+        payBox.setAttribute("aria-hidden", "true");
+      } else {
+        gate.classList.add("is-hidden");
+        gate.setAttribute("aria-hidden", "true");
+        payBox.classList.remove("is-hidden");
+        payBox.setAttribute("aria-hidden", "false");
+        var promoNote = state.promo ? (" (промокод " + state.promo + ", −" + PROMOS[state.promo].discount + "%)") : "";
+        var payMsg = "Привет! Хочу оплатить ключ Optiswagic Pro «" + p.full + "» — " + pr.now + promoNote + ". Аккаунт: " + state.user + ". Мой ID устройства:";
+        $("paySummary").textContent = "Оплата тарифа «" + p.full + "» — " + pr.now + (state.promo ? " · промокод " + state.promo : "");
+        if (payUser) {
+          payUser.textContent = "Заказ с аккаунта: " + state.user;
+          payUser.classList.remove("is-hidden");
+        }
+        $("payMsg").textContent = payMsg;
+        var tg = $("payTg");
+        tg.href = "https://t.me/swag1c?text=" + encodeURIComponent(payMsg);
+        tg.setAttribute("aria-label", "Написать в Telegram @swag1c: " + p.full);
+        $("payDc").setAttribute("aria-label", "Написать в Discord Sw4g1c: " + p.full);
+        $("payHint").textContent = "Telegram откроет чат с готовым сообщением о тарифе. Discord скопирует сообщение в буфер обмена — вставьте его в чат с Sw4g1c (Ctrl+V).";
+      }
     }
 
     // переключаем активные состояния в консоли и сетке
@@ -1474,6 +1711,234 @@
   var promoRemove = $("promoRemove");
   if (promoRemove) promoRemove.addEventListener("click", removePromo);
 
+  /* ---------- вход и регистрация ---------- */
+  var auth = { mode: "register", email: "", code: "", expires: 0 };
+  var authModal = $("authModal");
+
+  function usingEmailJs() {
+    var c = EMAIL_CONFIG.emailjs || {};
+    return EMAIL_CONFIG.provider === "emailjs" && !!c.publicKey && !!c.serviceId && !!c.templateId;
+  }
+  function setStep(step) {
+    [["authStepEmail", "email"], ["authStepCode", "code"], ["authStepDone", "done"]].forEach(function (pair) {
+      var el = $(pair[0]);
+      var on = pair[1] === step;
+      el.classList.toggle("is-hidden", !on);
+      el.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+  }
+  function setAuthError(id, text) {
+    var el = $(id);
+    if (el) el.textContent = text || "";
+  }
+  function setAuthMode(mode) {
+    auth.mode = mode;
+    var reg = $("authTabRegister"), log = $("authTabLogin");
+    var isReg = mode === "register";
+    reg.classList.toggle("is-active", isReg);
+    log.classList.toggle("is-active", !isReg);
+    reg.setAttribute("aria-selected", isReg ? "true" : "false");
+    log.setAttribute("aria-selected", !isReg ? "true" : "false");
+    setAuthError("authError", "");
+  }
+  function openAuth(mode) {
+    if (!authModal) return;
+    authModal.classList.remove("is-hidden");
+    authModal.setAttribute("aria-hidden", "false");
+    setAuthMode(mode || "register");
+    setStep("email");
+    setAuthError("authError", "");
+    var email = $("authEmail");
+    email.value = "";
+    setTimeout(function () { email.focus(); }, 40);
+  }
+  function closeAuth() {
+    if (!authModal) return;
+    authModal.classList.add("is-hidden");
+    authModal.setAttribute("aria-hidden", "true");
+  }
+  function digitsValue() {
+    var v = "";
+    for (var i = 1; i <= 6; i++) v += ($("authD" + i).value || "");
+    return v;
+  }
+  function fillDigits(code) {
+    for (var i = 1; i <= 6; i++) {
+      var inp = $("authD" + i);
+      inp.value = code.charAt(i - 1) || "";
+      inp.classList.toggle("filled", !!inp.value);
+    }
+  }
+  function clearDigits() { fillDigits(""); }
+  function generateCode() {
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+  function maskEmail(email) {
+    var parts = (email || "").split("@");
+    var name = parts[0] || "";
+    return (name.length <= 2 ? name : name.slice(0, 2) + "***") + "@" + (parts[1] || "");
+  }
+  function sendCodeEmail(email, code) {
+    // Promise<boolean>: true — письмо реально отправлено через EmailJS, false — демо-режим или ошибка
+    var c = EMAIL_CONFIG.emailjs || {};
+    if (!usingEmailJs()) return Promise.resolve(false);
+    return fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: c.serviceId,
+        template_id: c.templateId,
+        user_id: c.publicKey,
+        template_params: { to_email: email, email: email, code: code, app_name: "Optiswagic" }
+      })
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function showCodeStep() {
+    setStep("code");
+    $("authCodeEmail").textContent = auth.email;
+    setAuthError("authCodeError", "");
+    clearDigits();
+    var letter = $("authLetter");
+    if (usingEmailJs()) {
+      letter.classList.add("is-hidden");
+      letter.setAttribute("aria-hidden", "true");
+    } else {
+      $("authLetterCode").textContent = auth.code;
+      $("authLetterNote").textContent = "Демо-режим: на статическом сайте нет почтового сервера, поэтому письмо показано здесь. Чтобы код приходил на " + maskEmail(auth.email) + ", подключите EmailJS в настройках сайта.";
+      letter.classList.remove("is-hidden");
+      letter.setAttribute("aria-hidden", "false");
+    }
+    setTimeout(function () { $("authD1").focus(); }, 60);
+  }
+  function requestCode() {
+    var email = ($("authEmail").value || "").trim().toLowerCase();
+    var users = loadUsers();
+    setAuthError("authError", "");
+    if (!email) { setAuthError("authError", "Введите почту Google."); return; }
+    if (!isGmailAddress(email)) { setAuthError("authError", "Укажите почту Google (@gmail.com)."); return; }
+    if (auth.mode === "register" && users.indexOf(email) !== -1) { setAuthError("authError", "Эта почта уже зарегистрирована — перейдите во вкладку «Вход»."); return; }
+    if (auth.mode === "login" && users.indexOf(email) === -1) { setAuthError("authError", "Аккаунт с такой почтой не найден — зарегистрируйтесь."); return; }
+    auth.email = email;
+    auth.code = generateCode();
+    auth.expires = Date.now() + CODE_TTL_MS;
+    var btn = $("authSendCode");
+    btn.disabled = true;
+    sendCodeEmail(email, auth.code).then(function (sent) {
+      btn.disabled = false;
+      if (usingEmailJs() && !sent) {
+        setAuthError("authError", "Не удалось отправить письмо. Проверьте подключение и попробуйте ещё раз.");
+        return;
+      }
+      showCodeStep();
+    });
+  }
+  function confirmCode() {
+    var val = digitsValue();
+    setAuthError("authCodeError", "");
+    if (val.length < 6) { setAuthError("authCodeError", "Введите все 6 цифр кода."); return; }
+    if (Date.now() > auth.expires) { setAuthError("authCodeError", "Код устарел — нажмите «Отправить ещё раз»."); return; }
+    if (val !== auth.code) {
+      setAuthError("authCodeError", "Неверный код. Проверьте цифры из письма.");
+      var box = $("authCode");
+      box.classList.remove("shake");
+      void box.offsetWidth;
+      box.classList.add("shake");
+      return;
+    }
+    var users = loadUsers();
+    var isNew = users.indexOf(auth.email) === -1;
+    if (isNew) { users.push(auth.email); saveUsers(users); }
+    state.user = auth.email;
+    saveSession(state.user);
+    $("authDoneTitle").textContent = isNew ? "Аккаунт создан!" : "Вы вошли!";
+    $("authDoneText").textContent = "Вы вошли как " + state.user;
+    setStep("done");
+    updateAuthUI();
+    renderPlan();
+  }
+  function logout() {
+    state.user = null;
+    saveSession(null);
+    updateAuthUI();
+    renderPlan();
+  }
+  function updateAuthUI() {
+    var btn = $("authBtn"), chip = $("userEmail");
+    if (!btn) return;
+    if (state.user) {
+      btn.textContent = "Выйти";
+      btn.setAttribute("aria-label", "Выйти из аккаунта " + state.user);
+      if (chip) { chip.textContent = state.user; chip.title = state.user; chip.classList.remove("is-hidden"); }
+    } else {
+      btn.textContent = "Войти";
+      btn.setAttribute("aria-label", "Войти или зарегистрироваться");
+      if (chip) { chip.textContent = ""; chip.classList.add("is-hidden"); }
+    }
+  }
+  if (authModal) {
+    $("authBtn").addEventListener("click", function () { if (state.user) logout(); else openAuth("register"); });
+    $("authGateBtn").addEventListener("click", function () { openAuth("register"); });
+    $("authClose").addEventListener("click", closeAuth);
+    $("authBackdrop").addEventListener("click", closeAuth);
+    $("authTabRegister").addEventListener("click", function () { setAuthMode("register"); });
+    $("authTabLogin").addEventListener("click", function () { setAuthMode("login"); });
+    $("authSendCode").addEventListener("click", requestCode);
+    $("authEmail").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); requestCode(); } });
+    $("authVerify").addEventListener("click", confirmCode);
+    $("authBack").addEventListener("click", function () { setStep("email"); setAuthError("authError", ""); setTimeout(function () { $("authEmail").focus(); }, 40); });
+    $("authResend").addEventListener("click", function () {
+      auth.code = generateCode();
+      auth.expires = Date.now() + CODE_TTL_MS;
+      setAuthError("authCodeError", "");
+      sendCodeEmail(auth.email, auth.code).then(function (sent) {
+        if (usingEmailJs()) {
+          setAuthError("authCodeError", sent ? "Новый код отправлен на почту." : "Не удалось отправить письмо.");
+        } else {
+          $("authLetterCode").textContent = auth.code;
+        }
+      });
+    });
+    for (var di = 1; di <= 6; di++) {
+      (function (idx) {
+        var inp = $("authD" + idx);
+        inp.addEventListener("input", function () {
+          inp.value = (inp.value || "").replace(/\D/g, "").slice(-1);
+          inp.classList.toggle("filled", !!inp.value);
+          if (inp.value && idx < 6) $("authD" + (idx + 1)).focus();
+        });
+        inp.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace" && !inp.value && idx > 1) {
+            var prev = $("authD" + (idx - 1));
+            prev.value = "";
+            prev.classList.remove("filled");
+            prev.focus();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            confirmCode();
+          }
+        });
+        inp.addEventListener("paste", function (e) {
+          e.preventDefault();
+          var text = ((e.clipboardData || window.clipboardData).getData("text") || "");
+          var digits = text.replace(/\D/g, "").slice(0, 6);
+          if (digits) {
+            fillDigits(digits);
+            $("authD" + Math.min(digits.length, 6)).focus();
+          }
+        });
+      })(di);
+    }
+    $("authUseCode").addEventListener("click", function () {
+      fillDigits(auth.code);
+      $("authD6").focus();
+      setAuthError("authCodeError", "");
+    });
+    $("authDoneBtn").addEventListener("click", closeAuth);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && authModal && !authModal.classList.contains("is-hidden")) closeAuth();
+  });
+
   /* ---------- FAQ: плавный аккордеон ---------- */
   document.querySelectorAll(".faq-item").forEach(function (item) {
     var btn = item.querySelector(".faq-q");
@@ -1510,6 +1975,7 @@
     $("cookieAccept").addEventListener("click", function () { saveCookieConsent(); showCookieBanner(false); });
   }
 
+  updateAuthUI();
   renderPlan();
 })();
 </script>
