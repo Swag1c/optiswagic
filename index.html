@@ -835,7 +835,7 @@
         <p class="lead">Optiswagic — оптимизатор для Windows: <b>1500+ команд PowerShell, 8 пресетов в один клик, игровой буст, очистка UWP, сеть, драйверы и каталог из 1500+ программ.</b> Бесплатная версия Free работает без ключа, ключ Pro открывает все возможности.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#plans">Выбрать тариф</a>
-          <a class="btn btn-ghost" id="freeHeroBtn" href="https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.2/pc_optimizer.exe" rel="noopener">Скачать бесплатно</a>
+          <a class="btn btn-ghost" id="freeHeroBtn" href="https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.0/pc_optimizer.exe" rel="noopener">Скачать бесплатно</a>
         </div>
         <div class="hero-stats">
           <div class="hstat"><strong>1500+</strong><span>команд PowerShell</span></div>
@@ -976,6 +976,7 @@
 
             <div class="pd-actions">
               <button class="btn btn-ghost is-hidden" id="pdBtn" type="button">Скачать бесплатно</button>
+              <a class="btn btn-ghost is-hidden" id="pdGit" href="https://github.com/Swag1c/optiswagic-app/releases/latest" target="_blank" rel="noopener">Скачать с GitHub</a>
               <span class="pd-note" id="pdNote" aria-live="polite"></span>
             </div>
 
@@ -1034,7 +1035,7 @@
       <div class="sec-head reveal">
         <span class="eyebrow">Сравнение версий</span>
         <h2>Free и Optiswagic Pro — что входит</h2>
-        <p>Таблица сверена с самим приложением Optiswagic (сборка 0.2.2): слева — что доступно без ключа, справа — что открывает ключ Pro на выбранный срок.</p>
+        <p>Таблица сверена с самим приложением Optiswagic (сборка 0.2.0): слева — что доступно без ключа, справа — что открывает ключ Pro на выбранный срок.</p>
       </div>
       <div class="compare-wrap reveal">
         <table class="compare">
@@ -1195,7 +1196,7 @@
           <p>Начните с бесплатной версии Free или выберите Pro — от 30 минут до 666 лет. Тариф «666 лет» действует бессрочно.</p>
         </div>
         <div class="cta-actions">
-          <a class="btn btn-ghost" href="https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.2/pc_optimizer.exe" rel="noopener">Скачать бесплатно</a>
+          <a class="btn btn-ghost" href="https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.0/pc_optimizer.exe" rel="noopener">Скачать бесплатно</a>
           <a class="btn btn-amber" href="#plans">Выбрать тариф «666 лет — ∞»</a>
         </div>
       </div>
@@ -1505,8 +1506,9 @@
       meta.appendChild(s);
     });
 
-    // оплата: Free — кнопка скачивания; Pro — только для вошедших, иначе приглашение войти
+    // оплата: Free — кнопка скачивания (и запасная ссылка на GitHub); Pro — только для вошедших, иначе приглашение войти
     var btn = $("pdBtn");
+    var gitBtn = $("pdGit");
     var payBox = $("payBox");
     var gate = $("authGate");
     var payUser = $("payUser");
@@ -1514,12 +1516,14 @@
       btn.textContent = "Скачать бесплатно";
       btn.className = "btn btn-ghost";
       btn.classList.remove("is-hidden");
+      if (gitBtn) gitBtn.classList.remove("is-hidden");
       payBox.classList.add("is-hidden");
       payBox.setAttribute("aria-hidden", "true");
       gate.classList.add("is-hidden");
       gate.setAttribute("aria-hidden", "true");
     } else {
       btn.classList.add("is-hidden");
+      if (gitBtn) gitBtn.classList.add("is-hidden");
       if (!state.user) {
         gate.classList.remove("is-hidden");
         gate.setAttribute("aria-hidden", "false");
@@ -1623,7 +1627,7 @@
   }
 
   /* ---------- скачивание бесплатной версии ---------- */
-  var DOWNLOAD_URL = "https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.2/pc_optimizer.exe";
+  var DOWNLOAD_URL = "https://github.com/Swag1c/optiswagic-app/releases/download/v0.2.0/pc_optimizer.exe";
   function startDownload() {
     var a = document.createElement("a");
     a.href = DOWNLOAD_URL;
